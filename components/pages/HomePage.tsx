@@ -372,11 +372,13 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               <li style={{ display: "flex", gap: "18px", padding: "20px 0", borderBottom: "1px solid #C9D1DC" }}>
                 <span style={{ flex: "none", width: "44px", height: "44px", borderRadius: "50%", background: "#14407C", color: "#FFFFFF", fontSize: "20px", fontWeight: "900", display: "flex", alignItems: "center", justifyContent: "center" }}>2</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>申し込む（受講開始日の1週間前まで）</h3>
+                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>申し込む（原則、受講開始日の1週間前まで）</h3>
                   <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>
                     Webフォームの場合は、必要事項の入力と証明写真の選択でお申し込みいただけます。申込書の郵送は不要です。
                     <br />
                     郵送の場合は、申込書と証明写真（裏に氏名を記入し、申込書には貼らずに同封）を、受講開始日の1週間前までに届くよう送ってください。
+                    <br />
+                    1週間前を過ぎていても、空きがあればお申し込みいただけます。その場合は、なるべく早くお申し込みください（郵送の場合は、先にお電話でご連絡ください）。
                   </p>
                 </div>
               </li>
@@ -384,7 +386,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
                 <span style={{ flex: "none", width: "44px", height: "44px", borderRadius: "50%", background: "#14407C", color: "#FFFFFF", fontSize: "20px", fontWeight: "900", display: "flex", alignItems: "center", justifyContent: "center" }}>3</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                   <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>受講料を振り込む</h3>
-                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>受講開始日の1週間前までにお振り込みください（振込手数料はお客様のご負担となります）。ご入金の確認をもって受付完了となります。</p>
+                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>受講開始日の1週間前までにお振り込みください（振込手数料はお客様のご負担となります）。1週間前を過ぎてからお申し込みの場合は、お申し込み後なるべく早くお振り込みください。ご入金の確認をもって受付完了となります。</p>
                 </div>
               </li>
               <li style={{ display: "flex", gap: "18px", padding: "20px 0", borderBottom: "1px solid #C9D1DC" }}>
@@ -464,7 +466,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込みと支払いの締切はいつですか？</summary>
-                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>お申し込み、受講料のお振り込みとも、受講開始日の1週間前までです。郵送の場合は、受講開始日の1週間前までに申込書が届くよう送ってください。助成金をご利用の方も同様です。</p>
+                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>お申し込み、受講料のお振り込みとも、原則として受講開始日の1週間前までです。郵送の場合は、受講開始日の1週間前までに申込書が届くよう送ってください。助成金をご利用の方も同様です。1週間前を過ぎていても、空きがあればお申し込みいただけます。その場合は、お申し込み・お振り込みとも、なるべく早くお願いします（郵送の場合は、先にお電話でご連絡ください）。</p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込んだあとにキャンセルできますか？</summary>

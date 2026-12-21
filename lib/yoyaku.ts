@@ -106,6 +106,7 @@ export function useYoyaku({ start = 1, schedule }: { start?: number; schedule: S
     selFee: cs[3],
     selDate: s.term ? s.term.from + "〜" + s.term.to : "",
     selDue: s.term ? s.term.due : "",
+    selLate: s.term ? s.term.late : false,
     mailTo: s.mail || "",
     back: () => set({ step: 1, errText: "" }),
     reset: () => setState(blank()),
