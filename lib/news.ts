@@ -8,8 +8,14 @@ export function getNews(): NewsPost[] {
   return NEWS;
 }
 
+/** 本文のある記事か（本文のない記事は、記事のページを作らず一覧のカードだけ出す） */
+export function hasBody(p: NewsPost) {
+  return p.body.length > 0;
+}
+
+/** 記事のページがある記事を1件 */
 export function getNewsPost(slug: string): NewsPost | undefined {
-  return NEWS.find((p) => p.slug === slug);
+  return NEWS.find((p) => p.slug === slug && hasBody(p));
 }
 
 /** "2027-01-20" → 2027年1月20日。それ以外（"11/26" など）はそのまま */

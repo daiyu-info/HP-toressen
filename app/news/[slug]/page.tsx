@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import NewsPostPage from "@/components/pages/NewsPostPage";
-import { getNews, getNewsPost } from "@/lib/news";
+import { getNews, getNewsPost, hasBody } from "@/lib/news";
 
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getNews().map((p) => ({ slug: p.slug }));
+  return getNews().filter(hasBody).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
