@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { getNews, showDate } from "@/lib/news";
 import { useHome } from "@/lib/home";
 
 export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boolean } }) {
@@ -30,7 +31,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
             <Link href="/joseikin" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>助成金</Link>
             <a href="#faq" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>よくある質問</a>
             <Link href="/teacher" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>講師紹介</Link>
-            <a href="#news" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>ブログ</a>
+            <Link href="/news" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>お知らせ</Link>
             <a href="#access" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>アクセス</a>
           </nav>
         </details>
@@ -43,7 +44,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
             <Link href="/joseikin" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>助成金</Link>
             <a href="#faq" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>よくある質問</a>
             <Link href="/teacher" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>講師紹介</Link>
-            <a href="#news" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>ブログ</a>
+            <Link href="/news" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>お知らせ</Link>
             <a href="#access" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>アクセス</a>
           </div>
         </nav>
@@ -272,8 +273,8 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
                           <>
                             <p style={{ margin: "0", background: "#FFF3CF", borderRadius: "6px", padding: "12px 16px", fontSize: "16px", lineHeight: "1.7", fontWeight: "700" }}>
                               <span style={{ display: "inline-block" }}>次回の日程は、決まり次第、</span>
-                              <span style={{ display: "inline-block" }}>ホームページと</span>
-                              <span style={{ display: "inline-block" }}>ブログでお知らせします。</span>
+                              <span style={{ display: "inline-block" }}>このホームページで</span>
+                              <span style={{ display: "inline-block" }}>お知らせします。</span>
                             </p>
                           </>
                         )}
@@ -333,8 +334,8 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
                           <>
                             <p style={{ margin: "0", background: "#FFF3CF", borderRadius: "6px", padding: "12px 16px", fontSize: "16px", lineHeight: "1.7", fontWeight: "700" }}>
                               <span style={{ display: "inline-block" }}>次回の日程は、決まり次第、</span>
-                              <span style={{ display: "inline-block" }}>ホームページと</span>
-                              <span style={{ display: "inline-block" }}>ブログでお知らせします。</span>
+                              <span style={{ display: "inline-block" }}>このホームページで</span>
+                              <span style={{ display: "inline-block" }}>お知らせします。</span>
                             </p>
                           </>
                         )}
@@ -521,51 +522,18 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               <div>
                 <h2 style={{ margin: "0", fontSize: "clamp(24px, 3vw, 32px)", lineHeight: "1.4", fontWeight: "900", color: "#14407C" }}>お知らせ・講習のようす</h2>
               </div>
-              <a href="https://www.sakaitc.com/blog" style={{ color: "#14407C", fontWeight: "700", fontSize: "16px", padding: "10px 0" }}>記事をもっと見る</a>
+              <Link href="/news" style={{ color: "#14407C", fontWeight: "700", fontSize: "16px", padding: "10px 0" }}>記事をもっと見る</Link>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(max(155px, 30%), 1fr))", gap: "20px 14px" }}>
-              <a className="card" href="https://www.sakaitc.com/post/玉掛け技能講習の流れ" style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                <img src="/assets/images/b1.jpg" alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                <div style={{ padding: "12px 12px 16px" }}>
-                  <p style={{ margin: "0", fontSize: "14px" }}>11/26</p>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>玉掛け技能講習の流れ</h3>
-                </div>
-              </a>
-              <a className="card" href="https://www.sakaitc.com/post/11月受講者募集中です" style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                <img src="/assets/images/gaikan.jpg" alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                <div style={{ padding: "12px 12px 16px" }}>
-                  <p style={{ margin: "0", fontSize: "14px" }}>11/6</p>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>11月受講者募集中です</h3>
-                </div>
-              </a>
-              <a className="card" href="https://www.sakaitc.com/post/ウェルカムボードのデザインを変更しました" style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                <img src="/assets/images/b3.jpg" alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                <div style={{ padding: "12px 12px 16px" }}>
-                  <p style={{ margin: "0", fontSize: "14px" }}>10/15</p>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>ウェルカムボードのデザインを変更しました</h3>
-                </div>
-              </a>
-              <a className="card" href="https://www.sakaitc.com/post/8月の玉掛け技能講習風景" style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                <img src="/assets/images/gakka.jpg" alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                <div style={{ padding: "12px 12px 16px" }}>
-                  <p style={{ margin: "0", fontSize: "14px" }}>8/24</p>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>8月の玉掛け技能講習風景</h3>
-                </div>
-              </a>
-              <a className="card" href="https://www.sakaitc.com/post/7月の玉掛け技能講習風景" style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                <img src="/assets/images/jul.jpg" alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                <div style={{ padding: "12px 12px 16px" }}>
-                  <p style={{ margin: "0", fontSize: "14px" }}>8/4</p>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>7月の玉掛け技能講習風景</h3>
-                </div>
-              </a>
-              <a className="card" href="https://www.sakaitc.com/post/6月の玉掛け講習技能風景" style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                <img src="/assets/images/jun.jpg" alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                <div style={{ padding: "12px 12px 16px" }}>
-                  <p style={{ margin: "0", fontSize: "14px" }}>6/26</p>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>6月の玉掛け技能講習風景</h3>
-                </div>
-              </a>
+              {getNews().slice(0, 6).map((p) => (
+                <Link key={p.slug} className="card" href={`/news/${p.slug}`} style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
+                  <img src={p.image} alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
+                  <div style={{ padding: "12px 12px 16px" }}>
+                    <p style={{ margin: "0", fontSize: "14px" }}>{showDate(p.date)}</p>
+                    <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>{p.title}</h3>
+                  </div>
+                </Link>
+              ))}
             </div>
           </div>
         </section>
