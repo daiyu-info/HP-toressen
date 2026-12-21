@@ -250,7 +250,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
                         </div>
                         <div style={{ display: "flex", gap: "12px", padding: "10px 0", borderTop: "1px solid #C9D1DC", fontSize: "16px", lineHeight: "1.6" }}>
                           <dt style={{ flex: "none", width: "5em", fontWeight: "700", color: "#14407C" }}>受講資格</dt>
-                          <dd style={{ margin: "0", minWidth: "0" }}>18歳未満の方も受講できます。修了証は18歳になってからお渡しします</dd>
+                          <dd style={{ margin: "0", minWidth: "0" }}>18歳未満の方も受講できます。修了証は18歳になってからお渡しします。</dd>
                         </div>
                         <div style={{ display: "flex", gap: "12px", padding: "10px 0", borderTop: "1px solid #C9D1DC", fontSize: "16px", lineHeight: "1.6" }}>
                           <dt style={{ flex: "none", width: "5em", fontWeight: "700", color: "#14407C" }}>外国籍の方</dt>
@@ -376,7 +376,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
                   <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>
                     Webフォームの場合は、必要事項の入力と証明写真の選択でお申し込みいただけます。申込書の郵送は不要です。
                     <br />
-                    郵送の場合は、申込書と証明写真（裏に氏名を記入し、申込書には貼らずに同封）を、受講開始日の1週間前までに届くよう送ってください。
+                    郵送の場合は、申込書と証明写真（裏に氏名を書き、申込書には貼らずに同封）を、受講開始日の1週間前までに届くよう送ってください。
                     <br />
                     1週間前を過ぎていても、空きがあればお申し込みいただけます。その場合は、なるべく早くお申し込みください（郵送の場合は、先にお電話でご連絡ください）。
                   </p>
@@ -502,7 +502,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>修了証はいつもらえますか？</summary>
-                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>講習の最終日にお渡しします。18歳未満の方は、18歳になってからのお渡しです。</p>
+                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>修了試験に合格した方に、講習の最終日にお渡しします。</p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>修了証をなくしました。再発行できますか？</summary>
