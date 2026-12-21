@@ -41,7 +41,11 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
               </div>
               {v.isC16 && (
                 <>
-                  <p style={{ margin: "0", background: "#EEF2F7", borderRadius: "6px", padding: "14px 18px", fontSize: "16px", lineHeight: "1.8" }}>16時間コースは、玉掛け・床上操作式クレーンの修了証か、クレーンなどの運転士免許をお持ちの方が対象です。</p>
+                  <p style={{ margin: "0", background: "#EEF2F7", borderRadius: "6px", padding: "14px 18px", fontSize: "16px", lineHeight: "1.8" }}>
+                    16時間コースは、玉掛け・床上操作式クレーンの修了証か、クレーンなどの運転士免許をお持ちの方が対象です。
+                    <br />
+                    <strong style={{ color: "#14407C" }}>お申し込みの際に修了証・免許証の写し（両面）を提出していただき、講習当日は原本をお持ちください。</strong>
+                  </p>
                 </>
               )}
               {v.mitei && (
