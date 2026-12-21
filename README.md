@@ -1,61 +1,51 @@
-# 堺トレーニングセンター 新ホームページ案（HP-toressen）
+# 堺トレーニングセンター 新ホームページ（HP-toressen）
 
-堺トレーニングセンター（運営：株式会社大雄工業）の新しいホームページのデザイン見本です。
-本番は Wix で組み直す前提で、見た目・文章・動き（予約の流れ、フォーム）を確認するためのモックです。
+堺トレーニングセンター（運営：株式会社大雄工業）の新しいホームページです。
+[Next.js](https://nextjs.org/)（App Router）で作り、Vercel で公開します。
+
+## 動かし方
+
+```bash
+npm install
+npm run dev      # http://localhost:3000 で確認
+```
+
+```bash
+npm run build    # 本番用にビルド（Vercel でも同じことをします）
+```
 
 ## 中身
 
 | フォルダ | 内容 |
 |---|---|
-| `project/` | 各ページのデザイン（`.dc.html`）と、キャンバスの配置（`canvas.json`） |
-| `src/` | `project/` のページを作るスクリプト |
-| `assets/images/` | 写真・ロゴ |
-| `assets/forms/` | 受講申込書の画像（プレビュー・自動記入用） |
-| `assets/pdf/` | 受講申込書PDF（玉掛け19H、小型移動式クレーン20H・16H） |
-| `site/` | 公開版でページを組み立てるJavaScript（`dc-lite.js`）と morphdom（MIT） |
-| `public/` | Vercel で公開するファイル（`src/export_site.py` で書き出したもの） |
-| `assets/blob-map.json` | ページ内の画像アドレス（`/_blob/…`）と `assets/` のファイルの対応表 |
+| `app/` | ページのアドレスとタイトル（`app/teacher/page.tsx` → `/teacher`）、共通のレイアウトとスタイル（`layout.tsx`, `globals.css`） |
+| `components/pages/` | 各ページの見た目 |
+| `lib/` | 各ページの動き（タブの切り替え、フォームの入力チェック、申込書への自動記入） |
+| `public/assets/images/` | 写真・ロゴ |
+| `public/assets/forms/` | 受講申込書の画像（Web申し込みの受付画面で使う） |
+| `public/assets/pdf/` | 受講申込書PDF（玉掛け19H、小型移動式クレーン20H・16H） |
 
 ## ページ
 
-- `Main` / `Phone`：トップページ（パソコン／スマホ）
-- `MainMitei` / `YoyakuMitei`：日程が決まっていないときの表示
-- `Yoyaku` 〜 `Yoyaku4`：Web申し込みの流れ（日程選択 → 入力 → 受付・振込案内）
-- `Teacher`：講師紹介
-- `Gaikoku`：外国籍の方の受講について
-- `Moushikomi`：受講申込書（紙で申し込む方向け）
-- `Joseikin`：助成金について
-- `Toiawase` / `ToiawaseKyujin`：お問い合わせ（求人応募を含む）
+| アドレス | ページ | 見た目 | 動き |
+|---|---|---|---|
+| `/` | トップページ | `HomePage.tsx` | `lib/home.ts` |
+| `/teacher` | 講師紹介 | `TeacherPage.tsx` | － |
+| `/gaikoku` | 外国籍の方へ | `GaikokuPage.tsx` | － |
+| `/moushikomi` | 受講申込書（紙で申し込む方向け・PDFが開きます） | `MoushikomiPage.tsx` | － |
+| `/joseikin` | 助成金について | `JoseikinPage.tsx` | － |
+| `/toiawase` | お問い合わせ | `ToiawasePage.tsx` | `lib/toiawase.ts` |
+| `/yoyaku` | Web申し込み（日程選択 → 入力 → 受付・振込案内） | `YoyakuPage.tsx` | `lib/yoyaku.ts`, `lib/fillForm.ts` |
 
-各ページは Claude のデザインキャンバス用の形式（dc.html）で、ページ内の画像は `/_blob/…` のアドレスで読み込んでいます。
-`project/` のファイルはブラウザで直接開いても正しく表示されないので、公開用には `public/` に書き出したものを使います。
+確認用のアドレス：
 
-## ページを作り直す
-
-```bash
-cd project
-python3 ../src/build.py 6540 10290   # トップ・講師・外国籍・申込書・助成金・お問い合わせ
-python3 ../src/yoyaku.py             # 予約画面
-```
-
-## 公開版（Vercel）
-
-`public/` をそのまま公開します（`vercel.json` で設定済み。ビルドの手順はありません）。
-
-| アドレス | ページ |
-|---|---|
-| `/` | トップページ |
-| `/teacher` | 講師紹介 |
-| `/gaikoku` | 外国籍の方へ |
-| `/moushikomi` | 受講申込書（PDFが開きます） |
-| `/joseikin` | 助成金について |
-| `/toiawase` | お問い合わせ（`/toiawase?kind=求人応募` で求人応募を選んだ状態） |
-| `/yoyaku` | Web申し込み |
-
-`project/` を直したら、書き出し直してから commit してください。
-
-```bash
-python3 src/export_site.py
-```
+- `/?mitei=true`、`/yoyaku?mitei=true`：日程が決まっていないときの表示
+- `/toiawase?kind=求人応募`：求人応募を選んだ状態
+- `/yoyaku?start=2`・`3`・`4`：Web申し込みを途中の画面から（4 は小型移動式クレーン16Hの受付画面）
 
 ※ 予約とお問い合わせはまだ見本です。入力した内容はどこにも送られません。
+
+## これまでの経緯
+
+以前は Claude のデザインキャンバス用の形式（`project/*.dc.html`）で作り、Python で静的な HTML に書き出していました。
+Next.js に移したときに、見た目・動きは同じまま React のコンポーネントに書き直しています（古いファイルは git の履歴に残っています）。

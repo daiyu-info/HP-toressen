@@ -1,0 +1,32 @@
+/* 全ページ共通のスタイル（もとのデザインの helmet から移したもの） */
+body{margin:0}
+a{color:#14407C}a:hover{opacity:.8}
+.t{border-collapse:separate;border-spacing:0;overflow:clip;border-top:2px solid #14407C;background:#fff}
+#top{container-type:inline-size}
+.sp{display:none}
+.photos{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.photos>img{aspect-ratio:2.16!important}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start}
+.qa summary{display:flex;gap:12px;align-items:baseline;list-style:none}
+.qa summary::-webkit-details-marker,.menu summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"Q";font-weight:900;font-size:20px;color:#14407C}
+.qa summary::after{content:"＋";margin-left:auto;font-size:20px}
+.qa details[open] summary::after{content:"−"}
+.menu summary{list-style:none}
+.card{text-decoration:none}
+.card:hover h3{text-decoration:underline}
+@container (max-width:640px){
+.pc{display:none!important}
+.sp{display:flex}
+.btns{width:100%}
+.btns>a{flex:1 1 100%}
+.photos{gap:14px}
+.photos>img{aspect-ratio:4/3!important}
+.qa{grid-template-columns:1fr}
+.term{flex-direction:column;gap:0!important}
+.sch{flex-direction:column}
+.head{flex-wrap:nowrap!important}
+.kousei{flex-direction:column}
+.kousei>span{align-self:center!important;line-height:1}
+.kousei>div{flex:0 0 auto!important}
+}
