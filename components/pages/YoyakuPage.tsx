@@ -46,7 +46,11 @@ export default function YoyakuPage({ start = 1, mitei = false }: { start?: numbe
               {v.mitei && (
                 <>
                   <div style={{ border: "2px solid #14407C", borderRadius: "6px", padding: "22px 20px", display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}>
-                    <p style={{ margin: "0", fontSize: "20px", lineHeight: "1.6", fontWeight: "900", color: "#14407C" }}>次回の日程は、決まり次第このページとブログでお知らせします。</p>
+                    <p style={{ margin: "0", fontSize: "20px", lineHeight: "1.6", fontWeight: "900", color: "#14407C" }}>
+                      <span style={{ display: "inline-block" }}>現在、次回の講習日程を</span>
+                      <span style={{ display: "inline-block" }}>調整中です。</span>
+                    </p>
+                    <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>日程が決まり次第、このページとブログでお知らせします。</p>
                   </div>
                 </>
               )}
