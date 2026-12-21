@@ -3,9 +3,10 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { useYoyaku } from "@/lib/yoyaku";
+import type { Schedule } from "@/lib/schedule";
 
-export default function YoyakuPage({ start = 1, mitei = false }: { start?: number; mitei?: boolean }) {
-  const v = useYoyaku({ start, mitei });
+export default function YoyakuPage({ start = 1, schedule }: { start?: number; schedule: Schedule }) {
+  const v = useYoyaku({ start, schedule });
   return (
     <>
     <div style={{ background: "#FFFFFF", color: "#1B2430", fontFamily: "'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif", minHeight: "100%", overflowWrap: "anywhere" }}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { fillForm, type Page } from "./fillForm";
+import { sampleTerm, type Schedule, type Term } from "./schedule";
 
 const KEYS = ["name", "kana", "old", "era", "by", "bm", "bd", "tel", "mail", "zip", "pref", "city", "rest", "corp", "czip", "cpref", "ccity", "crest", "ctel", "cfax", "lic", "lkindS", "lkindL", "lera", "ly", "lm", "ld", "lno", "lorg", "receipt", "receiptName"];
 
@@ -15,25 +16,11 @@ const COURSES = [
   ["c16", "小型移動式クレーン運転技能講習", "16時間・45,000円", "45,000円"],
 ];
 
-type Term = [string, string, number[], string];
-
-/** 日程（見本）: [開始日, 終了日, 申込書に書く日付（令和年・月・日 ×2）, 空き状況] */
-const TERMS: Record<"tama" | "c", Term[]> = {
-  tama: [
-    ["令和9年1月19日（火）", "21日（木）", [9, 1, 19, 9, 1, 21], "満員"],
-    ["令和9年2月16日（火）", "18日（木）", [9, 2, 16, 9, 2, 18], "残りわずか"],
-    ["令和9年3月16日（火）", "18日（木）", [9, 3, 16, 9, 3, 18], "空きあり"],
-  ],
-  c: [
-    ["令和9年4月20日（火）", "22日（木）", [9, 4, 20, 9, 4, 22], "残りわずか"],
-    ["令和9年5月18日（火）", "20日（木）", [9, 5, 18, 9, 5, 20], "空きあり"],
-  ],
-};
-
 const STATUS_COLOR: Record<string, [string, string]> = {
   空きあり: ["#DDF0E3", "#14532D"],
   残りわずか: ["#FDE9C4", "#7A3E00"],
   満員: ["#E3E8EF", "#4A5463"],
+  受付終了: ["#E3E8EF", "#4A5463"],
 };
 
 type State = Record<string, any>;
@@ -47,22 +34,16 @@ function blank(): State {
   return o;
 }
 
-/** 申し込み締切（受講開始日の1週間前）を和暦で */
-function dueDate(term: Term) {
-  const a = term[2];
-  const d = new Date(2018 + a[0], a[1] - 1, a[2] - 7);
-  return "令和" + (d.getFullYear() - 2018) + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + "日月火水木金土"[d.getDay()] + "）";
-}
-
 /**
  * Web申し込み（見本）：日程を選ぶ → 内容を入力 → 受付。
- * start=2〜4 は確認用に途中の画面から始める（4 は小型移動式クレーン16Hの受付画面）。
+ * 日程は data/schedule.ts から、いま表示する分だけをサーバーで選んで schedule に入れて渡す。
+ * start=2〜4 は確認用に途中の画面から始める（4 は小型移動式クレーン16Hの受付画面）。見本の日程を使う。
  */
-export function useYoyaku({ start = 1, mitei = false }: { start?: number; mitei?: boolean }) {
+export function useYoyaku({ start = 1, schedule }: { start?: number; schedule: Schedule }) {
   const [s, setState] = useState<State>(() => {
     const st = Number(start) || 1;
     const course = st === 4 ? "c16" : "tama";
-    const t = TERMS[st === 4 ? "c" : "tama"][1];
+    const t: Term = sampleTerm(st === 4 ? "crane" : "tama");
     return { ...blank(), step: Math.min(st, 3), course, term: st > 1 ? t : null, ...(st > 2 ? SAMPLE : {}) };
   });
   const set = (o: State) => setState((prev) => ({ ...prev, ...o }));
@@ -77,6 +58,9 @@ export function useYoyaku({ start = 1, mitei = false }: { start?: number; mitei?
 
   const cs = COURSES.find((c) => c[0] === s.course)!;
   const c16 = s.course === "c16";
+  const key = s.course === "tama" ? "tama" : "crane";
+  // 選んだコースに表示できる日程がなければ「日程調整中」
+  const mitei = schedule.mitei[key];
 
   const v: Record<string, any> = {
     mitei,
@@ -104,21 +88,24 @@ export function useYoyaku({ start = 1, mitei = false }: { start?: number; mitei?
       fg: s.course === k ? "#FFFFFF" : "#14407C",
       pick: () => set({ course: k }),
     })),
-    dates: TERMS[s.course === "tama" ? "tama" : "c"].map((t) => ({
-      from: t[0],
-      to: t[1],
-      status: t[3],
-      bg: STATUS_COLOR[t[3]][0],
-      fg: STATUS_COLOR[t[3]][1],
-      open: t[3] !== "満員",
-      full: t[3] === "満員",
-      pick: () => set({ step: 2, term: t, errText: "" }),
-    })),
+    dates: schedule[key].map((t) => {
+      const open = t.status !== "満員" && t.status !== "受付終了";
+      return {
+        from: t.from,
+        to: t.to,
+        status: t.status,
+        bg: (STATUS_COLOR[t.status] ?? STATUS_COLOR["満員"])[0],
+        fg: (STATUS_COLOR[t.status] ?? STATUS_COLOR["満員"])[1],
+        open,
+        full: !open,
+        pick: () => set({ step: 2, term: t, errText: "" }),
+      };
+    }),
     steps: ["1 日程を選ぶ", "2 内容を入力", "3 受付"].map((label, i) => ({ label, bar: i < s.step ? "#DDAE35" : "#C9D1DC" })),
     selCourse: cs[1] + "（" + cs[2].split("・")[0] + "）",
     selFee: cs[3],
-    selDate: s.term ? s.term[0] + "〜" + s.term[1] : "",
-    selDue: s.term ? dueDate(s.term) : "",
+    selDate: s.term ? s.term.from + "〜" + s.term.to : "",
+    selDue: s.term ? s.term.due : "",
     mailTo: s.mail || "",
     back: () => set({ step: 1, errText: "" }),
     reset: () => setState(blank()),
@@ -159,7 +146,7 @@ export function useYoyaku({ start = 1, mitei = false }: { start?: number; mitei?
     const y = (s.era === "昭和" ? 1925 : 1988) + Number(s.by);
     const md = (n.getMonth() + 1) * 100 + n.getDate();
     const age = s.by ? n.getFullYear() - y - (md < Number(s.bm) * 100 + Number(s.bd) ? 1 : 0) : "";
-    const pg = fillForm({ ...s, term: s.term[2], today: [n.getFullYear() - 2018, n.getMonth() + 1, n.getDate()], age, enclosed: true, lkind: s.lic === "license" ? s.lkindL : s.lkindS });
+    const pg = fillForm({ ...s, term: s.term.form, today: [n.getFullYear() - 2018, n.getMonth() + 1, n.getDate()], age, enclosed: true, lkind: s.lic === "license" ? s.lkindL : s.lkindS });
     pg.forEach((p) => p.t.forEach((t) => {
       t.yy = t.y + t.s * 0.36;
     }));
