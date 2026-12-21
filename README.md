@@ -22,7 +22,7 @@ npm run build    # 本番用にビルド（Vercel でも同じことをします
 | `components/pages/` | 各ページの見た目 |
 | `lib/` | 各ページの動き（タブの切り替え、フォームの入力チェック、申込書への自動記入、日程の表示ルール） |
 | `data/schedule.ts` | 講習日程と表示の設定 |
-| `data/news.ts` | お知らせの記事（新しい記事を上に足す） |
+| `data/news.ts` | ブログの記事（新しい記事を上に足す） |
 | `public/assets/images/` | 写真・ロゴ |
 | `public/assets/forms/` | 受講申込書の画像（Web申し込みの受付画面で使う） |
 | `public/assets/pdf/` | 受講申込書PDF（玉掛け19H、小型移動式クレーン20H・16H） |
@@ -53,8 +53,8 @@ export const SCHEDULE: ScheduleEntry[] = [
 |---|---|---|---|
 | `/` | トップページ | `HomePage.tsx` | `lib/home.ts` |
 | `/teacher` | 講師紹介 | `TeacherPage.tsx` | － |
-| `/news` | お知らせの一覧 | `NewsListPage.tsx` | － |
-| `/news/◯◯` | お知らせの記事 | `NewsPostPage.tsx` | － |
+| `/blog` | ブログの一覧 | `NewsListPage.tsx` | － |
+| `/blog/◯◯` | ブログの記事 | `NewsPostPage.tsx` | － |
 | `/gaikoku` | 外国籍の方へ | `GaikokuPage.tsx` | － |
 | `/moushikomi` | 受講申込書（紙で申し込む方向け・PDFが開きます） | `MoushikomiPage.tsx` | － |
 | `/joseikin` | 助成金について | `JoseikinPage.tsx` | － |

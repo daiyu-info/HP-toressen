@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import NewsListPage from "@/components/pages/NewsListPage";
 import { getNews } from "@/lib/news";
 
-export const metadata: Metadata = { title: "お知らせ" };
+export const metadata: Metadata = { title: "ブログ" };
 
 export default function Page() {
   return <NewsListPage posts={getNews()} />;

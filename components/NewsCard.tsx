@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { hasBody, showDate, type NewsPost } from "@/lib/news";
 
-/** お知らせのカード。本文のある記事だけ、押すと記事のページへ移る */
+/** ブログのカード。本文のある記事だけ、押すと記事のページへ移る */
 export default function NewsCard({ post: p }: { post: NewsPost }) {
   const box = { display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" } as const;
   const inner = (
@@ -14,7 +14,7 @@ export default function NewsCard({ post: p }: { post: NewsPost }) {
     </>
   );
   return hasBody(p) ? (
-    <Link className="card" href={`/news/${p.slug}`} style={box}>{inner}</Link>
+    <Link className="card" href={`/blog/${p.slug}`} style={box}>{inner}</Link>
   ) : (
     <div style={box}>{inner}</div>
   );
