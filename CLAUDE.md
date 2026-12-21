@@ -9,3 +9,4 @@
 
 - Next.js（App Router）+ TypeScript。`npm run dev` で確認、`npm run build` が通ることを確かめてから PR を出す。
 - ページの見た目は `components/pages/`、動き（状態・入力チェック）は `lib/` に分けている。
+- 講習日程は `data/schedule.ts` に入れる（表示ルールは `lib/schedule.ts`）。「日程未定にして」と言われたら、日程を消すか `FORCE_MITEI = true` にする。
