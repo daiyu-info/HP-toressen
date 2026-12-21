@@ -462,7 +462,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>駐車場はありますか？</summary>
-                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>あります。開始時刻を過ぎると受講できないため、時間に余裕を持ってお越しください。</p>
+                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>あります。センターの空いている場所に停めてください。</p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込みと支払いの締切はいつですか？</summary>
