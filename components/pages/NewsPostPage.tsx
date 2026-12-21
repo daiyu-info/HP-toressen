@@ -57,13 +57,9 @@ export default function NewsPostPage({ post }: { post: NewsPost }) {
         <section style={{ background: "#FFFFFF", padding: "clamp(32px, 4vw, 48px) 0" }}>
           <article style={{ width: "100%", maxWidth: "800px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "20px" }}>
             <img src={post.image} alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "6px" }} />
-            {post.body.length > 0 ? (
-              post.body.map((t, i) => (
-                <p key={i} style={{ margin: "0", fontSize: "17px", lineHeight: "2", whiteSpace: "pre-line" }}>{t}</p>
-              ))
-            ) : (
-              <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8", color: "#4A5463" }}>この記事の本文は準備中です。</p>
-            )}
+            {post.body.map((t, i) => (
+              <p key={i} style={{ margin: "0", fontSize: "17px", lineHeight: "2", whiteSpace: "pre-line" }}>{t}</p>
+            ))}
             <div style={{ borderTop: "1px solid #C9D1DC", paddingTop: "16px" }}>
               <Link href="/news" style={{ color: "#14407C", fontWeight: "700", display: "inline-block", padding: "10px 0", fontSize: "16px" }}>お知らせの一覧に戻る</Link>
             </div>

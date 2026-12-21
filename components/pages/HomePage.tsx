@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { getNews, showDate } from "@/lib/news";
+import NewsCard from "@/components/NewsCard";
+import { getNews } from "@/lib/news";
 import { useHome } from "@/lib/home";
 
 export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boolean } }) {
@@ -526,13 +527,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(max(155px, 30%), 1fr))", gap: "20px 14px" }}>
               {getNews().slice(0, 6).map((p) => (
-                <Link key={p.slug} className="card" href={`/news/${p.slug}`} style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                  <img src={p.image} alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                  <div style={{ padding: "12px 12px 16px" }}>
-                    <p style={{ margin: "0", fontSize: "14px" }}>{showDate(p.date)}</p>
-                    <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>{p.title}</h3>
-                  </div>
-                </Link>
+                <NewsCard key={p.slug} post={p} />
               ))}
             </div>
           </div>

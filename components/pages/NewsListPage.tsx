@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { showDate, type NewsPost } from "@/lib/news";
+import NewsCard from "@/components/NewsCard";
+import type { NewsPost } from "@/lib/news";
 
 /** お知らせの一覧（記事は data/news.ts） */
 export default function NewsListPage({ posts }: { posts: NewsPost[] }) {
@@ -58,14 +59,8 @@ export default function NewsListPage({ posts }: { posts: NewsPost[] }) {
           <div style={{ width: "100%", maxWidth: "1160px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box" }}>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(max(155px, 30%), 1fr))", gap: "20px 14px" }}>
             {posts.map((p) => (
-              <Link key={p.slug} className="card" href={`/news/${p.slug}`} style={{ display: "block", color: "#1B2430", border: "1px solid #C9D1DC", borderRadius: "6px", overflow: "hidden", background: "#FFFFFF" }}>
-                <img src={p.image} alt="" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "0" }} />
-                <div style={{ padding: "12px 12px 16px" }}>
-                  <p style={{ margin: "0", fontSize: "14px" }}>{showDate(p.date)}</p>
-                  <h3 style={{ margin: "4px 0 0", fontSize: "clamp(16px, 1.4vw, 17px)", lineHeight: "1.6", fontWeight: "700", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>{p.title}</h3>
-                </div>
-              </Link>
-            ))}
+                <NewsCard key={p.slug} post={p} />
+              ))}
           </div>
           </div>
         </section>
