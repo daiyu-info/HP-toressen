@@ -50,7 +50,7 @@ export default function YoyakuPage({ start = 1, mitei = false }: { start?: numbe
                       <span style={{ display: "inline-block" }}>現在、次回の講習日程を</span>
                       <span style={{ display: "inline-block" }}>調整中です。</span>
                     </p>
-                    <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>日程が決まり次第、このページとブログでお知らせします。</p>
+                    <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>日程が決まり次第、ホームページとブログでお知らせします。</p>
                   </div>
                 </>
               )}
