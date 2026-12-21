@@ -575,8 +575,17 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 16px", padding: "10px 0", borderTop: "1px solid #C9D1DC" }}>
                     <dt style={{ flex: "0 0 7em", fontWeight: "700", color: "#14407C" }}>振込期限</dt>
                     <dd style={{ margin: "0", flex: "1 1 220px", minWidth: "0" }}>
-                      <strong style={{ fontSize: "20px", color: "#A3281E" }}>{v.selDue}</strong>
-                      まで（受講開始日の1週間前）
+                      {v.selLate ? (
+                        <>
+                          <strong style={{ fontSize: "20px", color: "#A3281E" }}>お申し込み後、なるべく早く</strong>
+                          （講習開始日の前日まで）
+                        </>
+                      ) : (
+                        <>
+                          <strong style={{ fontSize: "20px", color: "#A3281E" }}>{v.selDue}</strong>
+                          まで（受講開始日の1週間前）
+                        </>
+                      )}
                     </dd>
                   </div>
                   <div style={{ display: "flex", flexWrap: "wrap", gap: "2px 16px", padding: "10px 0", borderTop: "1px solid #C9D1DC" }}>

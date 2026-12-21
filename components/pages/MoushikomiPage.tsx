@@ -164,19 +164,21 @@ export default function MoushikomiPage() {
               <li style={{ display: "flex", gap: "18px", padding: "20px 0", borderBottom: "1px solid #C9D1DC" }}>
                 <span style={{ flex: "none", width: "44px", height: "44px", borderRadius: "50%", background: "#14407C", color: "#FFFFFF", fontSize: "20px", fontWeight: "900", display: "flex", alignItems: "center", justifyContent: "center" }}>3</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>郵送する（受講開始日の1週間前までに届くように）</h3>
-                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>申込書と証明写真（貼らずに同封）を、下記あてに郵送してください。</p>
+                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>郵送する（原則、受講開始日の1週間前までに届くように）</h3>
+                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>申込書と証明写真（貼らずに同封）を、下記あてに郵送してください。1週間前を過ぎている場合も、空きがあればお申し込みいただけます。お電話でご連絡のうえ、なるべく早く送ってください。</p>
                   <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>〒590-0152 大阪府堺市南区和田2934-4　堺トレーニングセンター 宛</p>
                 </div>
               </li>
               <li style={{ display: "flex", gap: "18px", padding: "20px 0", borderBottom: "1px solid #C9D1DC" }}>
                 <span style={{ flex: "none", width: "44px", height: "44px", borderRadius: "50%", background: "#14407C", color: "#FFFFFF", fontSize: "20px", fontWeight: "900", display: "flex", alignItems: "center", justifyContent: "center" }}>4</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>受講料を振り込む（受講開始日の1週間前まで）</h3>
+                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>受講料を振り込む（原則、受講開始日の1週間前まで）</h3>
                   <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>
                     関西みらい銀行 深井支店（普通）0119776　カ）ダイユウコウギョウ
                     <br />
                     振込手数料はお客様のご負担です。振込先は申込書にも書いてあります。
+                    <br />
+                    1週間前を過ぎてからお申し込みの場合は、なるべく早くお振り込みください。
                   </p>
                 </div>
               </li>

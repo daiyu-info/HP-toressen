@@ -12,7 +12,8 @@ export type Term = {
   to: string; // 例: 21日（木）
   status: string; // 空きあり / 残りわずか / 満員 / 受付終了
   form: number[]; // 申込書に書く日付 [令和年, 月, 日, 令和年, 月, 日]
-  due: string; // 申込締切（開始日の1週間前）例: 令和9年1月12日（火）
+  due: string; // 申込・振込の目安（開始日の1週間前）例: 令和9年1月12日（火）
+  late: boolean; // 1週間前を過ぎてからの申し込み（空きがあれば受け付け、なるべく早く振り込んでもらう）
 };
 
 export type Schedule = { tama: Term[]; crane: Term[]; mitei: { tama: boolean; crane: boolean } };
@@ -72,9 +73,10 @@ function toTerm(x: ScheduleEntry, today: Date): Term {
   return {
     from: wareki(s),
     to: shortEnd(s, e),
-    status: today > due ? "受付終了" : x.status,
+    status: today >= s ? "受付終了" : x.status, // 開始日の前日まで受け付ける
     form: [reiwa(s), s.getUTCMonth() + 1, s.getUTCDate(), reiwa(e), e.getUTCMonth() + 1, e.getUTCDate()],
     due: wareki(due),
+    late: today > due,
   };
 }
 
