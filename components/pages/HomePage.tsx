@@ -222,7 +222,7 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
                 <>
                   <div role="tabpanel" style={{ background: "#FFFFFF", border: "1px solid #C9D1DC", borderTop: "6px solid #14407C", borderRadius: "6px", padding: "24px 22px", display: "flex", flexWrap: "wrap", gap: "22px 36px" }}>
                     <div style={{ flex: "1 1 300px", minWidth: "0", display: "flex", flexDirection: "column", gap: "14px" }}>
-                      <span style={{ background: "#DDAE35", color: "#14407C", alignSelf: "flex-start", fontSize: "14px", fontWeight: "700", padding: "4px 12px", borderRadius: "4px" }}>開講中</span>
+                      <span style={{ background: v.badgeBg, color: v.badgeFg, alignSelf: "flex-start", fontSize: "14px", fontWeight: "700", padding: "4px 12px", borderRadius: "4px" }}>{v.mitei ? "日程調整中" : "開講中"}</span>
                       <h3 style={{ margin: "0", fontSize: "22px", lineHeight: "1.5", fontWeight: "900", color: "#14407C" }}>玉掛け技能講習</h3>
                       <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>
                         クレーンなどで荷をつるときの、ワイヤロープの掛け外しができる資格です。
@@ -277,7 +277,9 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
                             </p>
                           </>
                         )}
-                        <Link href="/yoyaku" style={{ background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>日程を見て申し込む</Link>
+                        {v.open && (
+                          <Link href="/yoyaku" style={{ background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>日程を見て申し込む</Link>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -287,7 +289,7 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
                 <>
                   <div role="tabpanel" style={{ background: "#FFFFFF", border: "1px solid #C9D1DC", borderTop: "6px solid #14407C", borderRadius: "6px", padding: "24px 22px", display: "flex", flexWrap: "wrap", gap: "22px 36px" }}>
                     <div style={{ flex: "1 1 300px", minWidth: "0", display: "flex", flexDirection: "column", gap: "14px" }}>
-                      <span style={{ background: "#DDAE35", color: "#14407C", alignSelf: "flex-start", fontSize: "14px", fontWeight: "700", padding: "4px 12px", borderRadius: "4px" }}>令和9年 開講予定</span>
+                      <span style={{ background: v.badgeBg, color: v.badgeFg, alignSelf: "flex-start", fontSize: "14px", fontWeight: "700", padding: "4px 12px", borderRadius: "4px" }}>{v.mitei ? "日程調整中" : "令和9年 開講予定"}</span>
                       <h3 style={{ margin: "0", fontSize: "22px", lineHeight: "1.5", fontWeight: "900", color: "#14407C" }}>
                         <span style={{ display: "inline-block" }}>小型移動式クレーン</span>
                         <span style={{ display: "inline-block" }}>運転技能講習</span>
@@ -336,7 +338,9 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
                             </p>
                           </>
                         )}
-                        <Link href="/yoyaku" style={{ background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>日程を見て申し込む</Link>
+                        {v.open && (
+                          <Link href="/yoyaku" style={{ background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>日程を見て申し込む</Link>
+                        )}
                       </div>
                     </div>
                   </div>
