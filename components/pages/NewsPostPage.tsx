@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { showDate, type NewsPost } from "@/lib/news";
 
-/** お知らせの記事 */
+/** ブログの記事 */
 export default function NewsPostPage({ post }: { post: NewsPost }) {
   return (
     <>
@@ -28,7 +28,7 @@ export default function NewsPostPage({ post }: { post: NewsPost }) {
             <Link href="/joseikin" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>助成金</Link>
             <Link href="/#faq" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>よくある質問</Link>
             <Link href="/teacher" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>講師紹介</Link>
-            <Link href="/news" aria-current="page" style={{ boxShadow: "inset 0 -4px 0 #DDAE35", color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>お知らせ</Link>
+            <Link href="/#news" aria-current="page" style={{ boxShadow: "inset 0 -4px 0 #DDAE35", color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>ブログ</Link>
             <Link href="/#access" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>アクセス</Link>
           </nav>
         </details>
@@ -41,7 +41,7 @@ export default function NewsPostPage({ post }: { post: NewsPost }) {
             <Link href="/joseikin" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>助成金</Link>
             <Link href="/#faq" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>よくある質問</Link>
             <Link href="/teacher" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>講師紹介</Link>
-            <Link href="/news" aria-current="page" style={{ boxShadow: "inset 0 -4px 0 #DDAE35", color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>お知らせ</Link>
+            <Link href="/#news" aria-current="page" style={{ boxShadow: "inset 0 -4px 0 #DDAE35", color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>ブログ</Link>
             <Link href="/#access" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>アクセス</Link>
           </div>
         </nav>
@@ -49,7 +49,7 @@ export default function NewsPostPage({ post }: { post: NewsPost }) {
       <main>
         <section style={{ background: "#EEF2F7", padding: "clamp(28px, 4vw, 44px) 0" }}>
           <div style={{ width: "100%", maxWidth: "800px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box" }}>
-            <Link href="/news" style={{ color: "#14407C", fontWeight: "700", display: "inline-block", padding: "10px 0", fontSize: "15px" }}>お知らせの一覧に戻る</Link>
+            <Link href="/blog" style={{ color: "#14407C", fontWeight: "700", display: "inline-block", padding: "10px 0", fontSize: "15px" }}>ブログの一覧に戻る</Link>
             <p style={{ margin: "4px 0 0", fontSize: "15px" }}>{showDate(post.date)}</p>
             <h1 style={{ margin: "2px 0 0", fontSize: "clamp(26px, 3.6vw, 36px)", lineHeight: "1.4", fontWeight: "900", color: "#14407C", textWrap: "balance", wordBreak: "auto-phrase" }}>{post.title}</h1>
           </div>
@@ -61,7 +61,7 @@ export default function NewsPostPage({ post }: { post: NewsPost }) {
               <p key={i} style={{ margin: "0", fontSize: "17px", lineHeight: "2", whiteSpace: "pre-line" }}>{t}</p>
             ))}
             <div style={{ borderTop: "1px solid #C9D1DC", paddingTop: "16px" }}>
-              <Link href="/news" style={{ color: "#14407C", fontWeight: "700", display: "inline-block", padding: "10px 0", fontSize: "16px" }}>お知らせの一覧に戻る</Link>
+              <Link href="/blog" style={{ color: "#14407C", fontWeight: "700", display: "inline-block", padding: "10px 0", fontSize: "16px" }}>ブログの一覧に戻る</Link>
             </div>
           </article>
         </section>

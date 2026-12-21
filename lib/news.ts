@@ -1,4 +1,4 @@
-/** お知らせの記事を取り出す（記事そのものは data/news.ts） */
+/** ブログの記事を取り出す（記事そのものは data/news.ts） */
 import { NEWS, type NewsEntry } from "@/data/news";
 
 export type NewsPost = NewsEntry;
