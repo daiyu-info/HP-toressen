@@ -273,7 +273,7 @@ export default function GaikokuPage() {
               </li>
               <li style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "14px 0", borderBottom: "1px solid #C9D1DC" }}>
                 <span style={{ fontSize: "17px", fontWeight: "700" }}>証明写真（縦30mm×横24mm）1枚</span>
-                <span style={{ fontSize: "15px", lineHeight: "1.7" }}>裏面に氏名を記入し、貼らずに同封してください。</span>
+                <span style={{ fontSize: "15px", lineHeight: "1.7" }}>裏に氏名を書き、貼らずに同封してください。</span>
               </li>
               <li style={{ display: "flex", flexDirection: "column", gap: "2px", padding: "14px 0", borderBottom: "1px solid #C9D1DC" }}>
                 <span style={{ fontSize: "17px", fontWeight: "700" }}>在留カードのコピー（表と裏）</span>
