@@ -47,8 +47,6 @@ export default function YoyakuPage({ start = 1, mitei = false }: { start?: numbe
                 <>
                   <div style={{ border: "2px solid #14407C", borderRadius: "6px", padding: "22px 20px", display: "flex", flexDirection: "column", gap: "12px", alignItems: "flex-start" }}>
                     <p style={{ margin: "0", fontSize: "20px", lineHeight: "1.6", fontWeight: "900", color: "#14407C" }}>次回の日程は、決まり次第このページとブログでお知らせします。</p>
-                    <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>お急ぎの方や、人数の多い会社の方は、お電話でご相談ください。</p>
-                    <a href="tel:0722926149" style={{ minHeight: "52px", padding: "0 26px", borderRadius: "4px", font: "inherit", fontSize: "17px", fontWeight: "700", cursor: "pointer", background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", textDecoration: "none" }}>電話で相談する 072-292-6149</a>
                   </div>
                 </>
               )}
