@@ -50,7 +50,7 @@ export default function MoushikomiPage() {
             <Link href="/" style={{ color: "#14407C", fontWeight: "700", alignSelf: "flex-start", padding: "10px 0", fontSize: "15px" }}>ホームに戻る</Link>
             <h1 style={{ margin: "0", fontSize: "clamp(28px, 4vw, 40px)", lineHeight: "1.4", fontWeight: "900", color: "#14407C" }}>受講申込書</h1>
             <p style={{ margin: "0", maxWidth: "46em", fontSize: "17px", lineHeight: "1.8" }}>
-              紙の申込書で申し込む方は、ここから印刷してください。
+              郵送で申し込む方は、ここから申込書を印刷してください。
               <br />
               Webなら日程を選んでそのまま入力でき、申込書の郵送も要りません。
             </p>
@@ -139,7 +139,7 @@ export default function MoushikomiPage() {
         <section id="m-flow" style={{ background: "#EEF2F7", padding: "clamp(44px, 5vw, 60px) 0" }}>
           <div style={{ width: "100%", maxWidth: "1160px", margin: "0 auto", padding: "0 20px", boxSizing: "border-box", display: "flex", flexDirection: "column", gap: "28px" }}>
             <div>
-              <h2 style={{ margin: "0", fontSize: "clamp(24px, 3vw, 32px)", lineHeight: "1.4", fontWeight: "900", color: "#14407C" }}>紙で申し込むときの流れ</h2>
+              <h2 style={{ margin: "0", fontSize: "clamp(24px, 3vw, 32px)", lineHeight: "1.4", fontWeight: "900", color: "#14407C" }}>郵送で申し込むときの流れ</h2>
             </div>
             <ol style={{ listStyle: "none", margin: "0", padding: "0", borderTop: "1px solid #C9D1DC" }}>
               <li style={{ display: "flex", gap: "18px", padding: "20px 0", borderBottom: "1px solid #C9D1DC" }}>
@@ -156,14 +156,16 @@ export default function MoushikomiPage() {
               <li style={{ display: "flex", gap: "18px", padding: "20px 0", borderBottom: "1px solid #C9D1DC" }}>
                 <span style={{ flex: "none", width: "44px", height: "44px", borderRadius: "50%", background: "#14407C", color: "#FFFFFF", fontSize: "20px", fontWeight: "900", display: "flex", alignItems: "center", justifyContent: "center" }}>2</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>申込書に記入する</h3>
-                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>黒のボールペンで記入し、証明写真（縦30mm×横24mm、裏に氏名を記入）を1枚用意してください。</p>
+                  <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>申込書に記入し、証明写真を用意する</h3>
+                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>申込書は黒のボールペンで記入してください。</p>
+                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>証明写真（縦30mm×横24mm）を1枚用意し、裏に氏名を書いてください。<strong style={{ color: "#14407C" }}>写真は申込書に貼らずに</strong>、申込書と一緒に封筒に入れてください。</p>
                 </div>
               </li>
               <li style={{ display: "flex", gap: "18px", padding: "20px 0", borderBottom: "1px solid #C9D1DC" }}>
                 <span style={{ flex: "none", width: "44px", height: "44px", borderRadius: "50%", background: "#14407C", color: "#FFFFFF", fontSize: "20px", fontWeight: "900", display: "flex", alignItems: "center", justifyContent: "center" }}>3</span>
                 <div style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                   <h3 style={{ margin: "0", fontSize: "19px", fontWeight: "900", color: "#14407C" }}>郵送する（受講開始日の1週間前までに届くように）</h3>
+                  <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>申込書と証明写真（貼らずに同封）を、下記あてに郵送してください。</p>
                   <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8" }}>〒590-0152 大阪府堺市南区和田2934-4　堺トレーニングセンター 宛</p>
                 </div>
               </li>
