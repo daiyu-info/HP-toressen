@@ -449,8 +449,8 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
                 <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>大丈夫です。未経験の方にもわかりやすい教材を使い、現役の技術者が現場で役立つ技術と知識を教えます。</p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
-                <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>女性も受講できますか？</summary>
-                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>受講できます。公共交通機関でお越しの女性の方には、ヘルメットなどの貸し出しもあります。</p>
+                <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>受講資格はありますか？（女性・18歳未満の方）</summary>
+                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>女性の方も受講できます。18歳未満の方も受講できますが、修了証をお渡しするのは18歳になってからです。</p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>駐車場はありますか？</summary>
@@ -463,10 +463,6 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込んだあとにキャンセルできますか？</summary>
                 <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>お客様の都合によるキャンセルの場合、受講料は返金できません。日程をよくご確認のうえ、お申し込みください。</p>
-              </details>
-              <details style={{ borderTop: "1px solid #C9D1DC" }}>
-                <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>18歳未満でも受講できますか？</summary>
-                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>受講できます。ただし、修了証をお渡しするのは18歳になってからです。</p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>修了試験に合格できなかった場合はどうなりますか？</summary>
