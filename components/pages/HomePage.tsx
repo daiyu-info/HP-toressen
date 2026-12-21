@@ -466,7 +466,13 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込みと支払いの締切はいつですか？</summary>
-                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>お申し込み、受講料のお振り込みとも、原則として受講開始日の1週間前までです。郵送の場合は、受講開始日の1週間前までに申込書が届くよう送ってください。助成金をご利用の方も同様です。1週間前を過ぎていても、空きがあればお申し込みいただけます。その場合は、お申し込み・お振り込みとも、なるべく早くお願いします（郵送の場合は、先にお電話でご連絡ください）。</p>
+                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>
+                  原則として、お申し込み・お振り込みとも受講開始日の1週間前までです（郵送の場合は、1週間前までに申込書が届くように送ってください）。
+                  <br />
+                  1週間前を過ぎていても、空きがあればお申し込みいただけます。その場合は、なるべく早くお申し込み・お振り込みください。郵送の場合は、先にお電話でご連絡ください。
+                  <br />
+                  助成金をご利用の方は、1週間前までにお申し込みください。
+                </p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込んだあとにキャンセルできますか？</summary>
