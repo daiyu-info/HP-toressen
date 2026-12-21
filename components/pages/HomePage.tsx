@@ -403,11 +403,11 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
             <div id="download" style={{ background: "#FFFFFF", border: "2px solid #14407C", borderRadius: "6px", padding: "24px", display: "flex", flexWrap: "wrap", gap: "18px 28px", alignItems: "center", justifyContent: "space-between" }}>
               <div style={{ flex: "1 1 300px", minWidth: "0" }}>
                 <h3 style={{ margin: "0", fontSize: "21px", fontWeight: "900", color: "#14407C" }}>申込書・Webフォーム</h3>
-                <p style={{ margin: "6px 0 0", fontSize: "16px", lineHeight: "1.7" }}>Webでは、日程を選んでそのままお申し込みいただけます。紙の申込書をご利用の方は、先にお電話で空き状況をご確認ください。</p>
+                <p style={{ margin: "6px 0 0", fontSize: "16px", lineHeight: "1.7" }}>Webでは、日程を選んでそのままお申し込みいただけます。郵送でお申し込みの方は、先にお電話で空き状況をご確認ください。</p>
               </div>
               <div className="btns" style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
                 <Link href="/yoyaku" style={{ background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>Webで申し込む</Link>
-                <Link href="/moushikomi" style={{ background: "#FFFFFF", color: "#14407C", border: "2px solid #14407C", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>紙の申込書（PDF）</Link>
+                <Link href="/moushikomi" style={{ background: "#FFFFFF", color: "#14407C", border: "2px solid #14407C", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>郵送用の申込書（PDF）</Link>
               </div>
             </div>
           </div>
@@ -458,7 +458,7 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込みと支払いの締切はいつですか？</summary>
-                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>お申し込み、受講料のお振り込みとも、受講開始日の1週間前までです。紙の申込書は、受講開始日の1週間前までに届くよう郵送してください。助成金をご利用の方も同様です。</p>
+                <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>お申し込み、受講料のお振り込みとも、受講開始日の1週間前までです。郵送の場合は、受講開始日の1週間前までに申込書が届くよう送ってください。助成金をご利用の方も同様です。</p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>申し込んだあとにキャンセルできますか？</summary>
