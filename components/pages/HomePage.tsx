@@ -271,8 +271,9 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
                         {v.mitei && (
                           <>
                             <p style={{ margin: "0", background: "#FFF3CF", borderRadius: "6px", padding: "12px 16px", fontSize: "16px", lineHeight: "1.7", fontWeight: "700" }}>
-                              <span style={{ display: "inline-block" }}>次回の日程は、決まり次第</span>
-                              <span style={{ display: "inline-block" }}>このページとブログでお知らせします。</span>
+                              <span style={{ display: "inline-block" }}>次回の日程は、決まり次第、</span>
+                              <span style={{ display: "inline-block" }}>ホームページと</span>
+                              <span style={{ display: "inline-block" }}>ブログでお知らせします。</span>
                             </p>
                           </>
                         )}
@@ -329,8 +330,9 @@ export default function HomePage({ mitei = false }: { mitei?: boolean }) {
                         {v.mitei && (
                           <>
                             <p style={{ margin: "0", background: "#FFF3CF", borderRadius: "6px", padding: "12px 16px", fontSize: "16px", lineHeight: "1.7", fontWeight: "700" }}>
-                              <span style={{ display: "inline-block" }}>次回の日程は、決まり次第</span>
-                              <span style={{ display: "inline-block" }}>このページとブログでお知らせします。</span>
+                              <span style={{ display: "inline-block" }}>次回の日程は、決まり次第、</span>
+                              <span style={{ display: "inline-block" }}>ホームページと</span>
+                              <span style={{ display: "inline-block" }}>ブログでお知らせします。</span>
                             </p>
                           </>
                         )}
