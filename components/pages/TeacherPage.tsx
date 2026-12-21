@@ -62,7 +62,7 @@ export default function TeacherPage() {
                 <p style={{ margin: "0", fontSize: "16px", fontWeight: "700" }}>講師</p>
                 <h2 style={{ margin: "2px 0 0", fontSize: "clamp(26px, 3vw, 34px)", lineHeight: "1.4", fontWeight: "900", color: "#14407C" }}>中西 雄一</h2>
               </div>
-              <p style={{ margin: "0", fontSize: "18px", lineHeight: "2", maxWidth: "36em" }}>キャッチフレーズは「操縦席からあなたの物語が始まる」と名付けました。受講生にとって、ワクワクするような物語になることを願っています。</p>
+              <p style={{ margin: "0", fontSize: "18px", lineHeight: "2", maxWidth: "36em" }}>キャッチフレーズは「操縦席からあなたの物語が始まる」です。受講生にとって、ワクワクするような物語になることを願っています。</p>
               <table className="t" style={{ width: "100%", fontSize: "16px", lineHeight: "1.6", textAlign: "left" }}>
                 <tbody>
                   <tr>
