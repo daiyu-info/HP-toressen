@@ -49,3 +49,18 @@ if (sk) { T(B, 585, 347, d.lno, 17, 'middle', 390); T(B, 352, 380, d.lorg, 17, '
 else { String(d.lno || '').replace(/\D/g, '').slice(0, 12).split('').forEach((t: string, i: number) => T(B, 395.5 + i * 36.5, 478, t, 17, 'middle')); T(B, 352, 508, String(d.lorg || '').replace(/局$/, ''), 17, 'start', 440); const k = ({ 'クレーン': [396, 28], 'デリック': [481, 28], 'クレーン・デリック': [598, 58], '揚貨装置': [714, 29] } as Record<string, number[]>)[d.lkind]; if (k) O(B, k[0], 538, k[1], 11); } }
 return [A, B];
 }
+
+/**
+ * 入力内容（s）と日程（申込書に書く形 term）から、申込書に書き込む内容を作る。
+ * 画面の見本とサーバーで作る PDF の両方で使う。yy は文字の下端（ベースライン）の位置。
+ */
+export function buildForm(s: Record<string, any>, term: any, n: Date): Page[] {
+  const y = (s.era === "昭和" ? 1925 : 1988) + Number(s.by);
+  const md = (n.getMonth() + 1) * 100 + n.getDate();
+  const age = s.by ? n.getFullYear() - y - (md < Number(s.bm) * 100 + Number(s.bd) ? 1 : 0) : "";
+  const pg = fillForm({ ...s, term, today: [n.getFullYear() - 2018, n.getMonth() + 1, n.getDate()], age, enclosed: true, lkind: s.lic === "license" ? s.lkindL : s.lkindS });
+  pg.forEach((p) => p.t.forEach((t) => {
+    t.yy = t.y + t.s * 0.36;
+  }));
+  return pg;
+}

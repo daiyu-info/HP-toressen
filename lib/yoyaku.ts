@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { fillForm, type Page } from "./fillForm";
+import { buildForm, type Page } from "./fillForm";
 import { sampleTerm, type Schedule, type Term } from "./schedule";
 
 const KEYS = ["name", "kana", "old", "era", "by", "bm", "bd", "tel", "mail", "zip", "pref", "city", "rest", "corp", "czip", "cpref", "ccity", "crest", "ctel", "cfax", "lic", "lkindS", "lkindL", "lera", "ly", "lm", "ld", "lno", "lorg", "receipt", "receiptName"];
@@ -143,14 +143,7 @@ export function useYoyaku({ start = 1, schedule }: { start?: number; schedule: S
   v.pa = empty;
   v.pb = empty;
   if (s.step === 3 && s.term) {
-    const n = new Date();
-    const y = (s.era === "昭和" ? 1925 : 1988) + Number(s.by);
-    const md = (n.getMonth() + 1) * 100 + n.getDate();
-    const age = s.by ? n.getFullYear() - y - (md < Number(s.bm) * 100 + Number(s.bd) ? 1 : 0) : "";
-    const pg = fillForm({ ...s, term: s.term.form, today: [n.getFullYear() - 2018, n.getMonth() + 1, n.getDate()], age, enclosed: true, lkind: s.lic === "license" ? s.lkindL : s.lkindS });
-    pg.forEach((p) => p.t.forEach((t) => {
-      t.yy = t.y + t.s * 0.36;
-    }));
+    const pg = buildForm(s, s.term.form, new Date());
     v.pa = pg[0];
     if (pg[1]) v.pb = pg[1];
   }
