@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+<rect width="500" height="300" fill="#E6EDF5"/>
+<rect x="0" y="230" width="500" height="70" fill="#C9D6E6"/>
+<!-- whiteboard -->
+<rect x="110" y="38" width="280" height="150" rx="6" fill="#fff" stroke="#14407C" stroke-width="6"/>
+<rect x="230" y="188" width="40" height="14" fill="#14407C"/>
+<!-- hook diagram on board -->
+<line x1="170" y1="60" x2="170" y2="100" stroke="#14407C" stroke-width="4"/>
+<path d="M170 100 q0 22 -16 22 q-12 0 -12 -12" fill="none" stroke="#14407C" stroke-width="5" stroke-linecap="round"/>
+<path d="M150 124 L130 160 M162 124 L188 160" stroke="#DDAE35" stroke-width="4"/>
+<rect x="122" y="160" width="78" height="18" fill="#DDAE35"/>
+<line x1="230" y1="72" x2="350" y2="72" stroke="#C9D6E6" stroke-width="8" stroke-linecap="round"/>
+<line x1="230" y1="98" x2="330" y2="98" stroke="#C9D6E6" stroke-width="8" stroke-linecap="round"/>
+<line x1="230" y1="124" x2="345" y2="124" stroke="#C9D6E6" stroke-width="8" stroke-linecap="round"/>
+<circle cx="240" cy="154" r="9" fill="none" stroke="#DDAE35" stroke-width="4"/><path d="M262 148 l8 8 l14 -16" fill="none" stroke="#DDAE35" stroke-width="4"/>
+<!-- learners from behind -->
+<g fill="#14407C"><circle cx="150" cy="232" r="22"/><path d="M112 300 q0 -46 38 -46 q38 0 38 46z"/>
+<circle cx="250" cy="236" r="22"/><path d="M212 300 q0 -46 38 -46 q38 0 38 46z"/>
+<circle cx="350" cy="232" r="22"/><path d="M312 300 q0 -46 38 -46 q38 0 38 46z"/></g>
+<g fill="#DDAE35"><path d="M126 226 a24 24 0 0 1 48 0 z"/><path d="M226 230 a24 24 0 0 1 48 0 z"/><path d="M326 226 a24 24 0 0 1 48 0 z"/></g>
+<rect x="60" y="280" width="380" height="20" fill="#0C1B34" opacity=".25"/>
+</svg>

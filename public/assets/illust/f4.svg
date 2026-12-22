@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+<rect width="500" height="300" fill="#E6EDF5"/>
+<rect x="0" y="236" width="500" height="64" fill="#C9D6E6"/>
+<path d="M0 262 H500" stroke="#fff" stroke-width="6" stroke-dasharray="30 22"/>
+<!-- building -->
+<rect x="60" y="110" width="180" height="126" fill="#fff" stroke="#14407C" stroke-width="6"/>
+<rect x="50" y="96" width="200" height="20" fill="#14407C"/>
+<rect x="84" y="136" width="40" height="34" fill="#C9D6E6"/><rect x="138" y="136" width="40" height="34" fill="#C9D6E6"/><rect x="192" y="136" width="30" height="34" fill="#C9D6E6"/>
+<rect x="120" y="186" width="44" height="50" fill="#14407C"/>
+<rect x="92" y="78" width="116" height="22" fill="#DDAE35"/>
+<!-- crane in yard -->
+<rect x="300" y="196" width="110" height="34" rx="6" fill="#DDAE35"/>
+<circle cx="322" cy="234" r="12" fill="#0C1B34"/><circle cx="388" cy="234" r="12" fill="#0C1B34"/>
+<rect x="352" y="170" width="34" height="28" rx="4" fill="#14407C"/>
+<path d="M370 186 L450 60" stroke="#14407C" stroke-width="12" stroke-linecap="round"/>
+<line x1="450" y1="60" x2="450" y2="130" stroke="#14407C" stroke-width="3"/>
+<path d="M450 130 v8 q0 12 -10 12 q-8 0 -8 -8" fill="none" stroke="#14407C" stroke-width="5" stroke-linecap="round"/>
+<!-- pin -->
+<g transform="translate(290 96) scale(.8)">
+<path d="M0 52 C-26 26 -26 0 -26 -2 a26 26 0 0 1 52 0 c0 2 0 28 -26 54z" fill="#D3473A"/>
+<circle cy="-2" r="10" fill="#fff"/>
+</g>
+</svg>
