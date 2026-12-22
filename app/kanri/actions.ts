@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPassword, endSession, loggedIn, startSession } from "@/lib/kanri/auth";
-import { addBooking, cancelBooking, isTerm, setFlag, setMemo } from "@/lib/kanri/ledger";
+import { addBooking, cancelBooking, isTerm, restoreBooking, setFlag, setMemo } from "@/lib/kanri/ledger";
 
 export async function login(_: string, form: FormData): Promise<string> {
   const pw = String(form.get("pw") || "");
@@ -60,4 +60,12 @@ export async function cancel(id: number, name: string): Promise<Result> {
   await cancelBooking(Number(id));
   revalidatePath("/kanri");
   return { ok: true, msg: `${clip(name, 60)} 様をキャンセルしました。席が1つ空きました。` };
+}
+
+export async function restore(id: number, name: string): Promise<Result> {
+  await guard();
+  const ok = await restoreBooking(Number(id));
+  revalidatePath("/kanri");
+  if (!ok) return { ok: false, msg: "満員のため元に戻せません。先にほかの方の席を空けてください。" };
+  return { ok: true, msg: `${clip(name, 60)} 様を元に戻しました（キャンセル前の状態とメモのまま）。` };
 }

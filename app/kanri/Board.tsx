@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import type { Person, TermView } from "@/lib/kanri/ledger";
-import { cancel, hold, saveMemo, toggle, type Result } from "./actions";
+import { cancel, hold, restore, saveMemo, toggle, type Result } from "./actions";
 
 const CAP = 10;
 const C = { ok: ["#DDF0E3", "#14532D"], wait: ["#FDE9C4", "#7A3E00"], ng: ["#A3281E", "#FFFFFF"] } as const;
@@ -33,8 +33,10 @@ export default function Board({ terms }: { terms: TermView[] }) {
   });
   const [name, setName] = useState("");
   const [tel, setTel] = useState("");
-  const [msg, setMsg] = useState<Result | null>(null);
+  const [msg, setMsg] = useState<(Result & { at: "hold" | "list" }) | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [undo, setUndo] = useState<{ id: number; name: string } | null>(null);
   const [busy, start] = useTransition();
 
   if (!terms.length) {
@@ -51,13 +53,15 @@ export default function Board({ terms }: { terms: TermView[] }) {
   const ngRows = rows.filter((r) => r.j.k === "ng");
   const cnt = (k: K) => rows.filter((r) => r.j.k === k).length;
 
-  const run = (fn: () => Promise<Result | void>) =>
+  const run = (fn: () => Promise<Result | void>, at: "hold" | "list" = "list", keepUndo = false) =>
     start(async () => {
+      if (!keepUndo) setUndo(null);
+      setMsg(null);
       try {
         const r = await fn();
-        if (r) setMsg(r);
+        if (r) setMsg({ ...r, at });
       } catch {
-        setMsg({ ok: false, msg: "保存できませんでした。通信の状態を確かめて、もう一度押してください。" });
+        setMsg({ ok: false, msg: "保存できませんでした。通信の状態を確かめて、もう一度押してください。", at });
       }
     });
 
@@ -71,7 +75,7 @@ export default function Board({ terms }: { terms: TermView[] }) {
           const ng = js.filter((k) => k === "ng").length, wait = js.filter((k) => k === "wait").length;
           const todo = ng ? (["要対応 " + ng + "人", C.ng] as const) : wait ? (["待ち " + wait + "人", C.wait] as const) : x.people.length ? (["すべて完了", C.ok] as const) : null;
           return (
-            <button key={x.key} type="button" aria-pressed={on} onClick={() => { setCur(x.key); setMsg(null); setOpenId(null); }}
+            <button key={x.key} type="button" aria-pressed={on} onClick={() => { setCur(x.key); setMsg(null); setOpenId(null); setConfirmId(null); setUndo(null); }}
               style={{ font: "inherit", cursor: "pointer", textAlign: "left", background: on ? "#14407C" : "#FFFFFF", color: on ? "#FFFFFF" : "#14407C", border: `2px solid ${ng ? "#A3281E" : "#14407C"}`, borderRadius: "6px", padding: "12px 14px", display: "flex", flexDirection: "column", gap: "6px" }}>
               <span style={{ fontSize: "14px", fontWeight: 700 }}>{x.course}</span>
               <span style={{ fontSize: "16px", fontWeight: 700, lineHeight: 1.5 }}>{x.date}</span>
@@ -142,7 +146,7 @@ export default function Board({ terms }: { terms: TermView[] }) {
                   const r = await hold(t.key, name, tel);
                   if (r.ok) { setName(""); setTel(""); }
                   return r;
-                });
+                }, "hold");
               }}
               style={{ display: "flex", flexWrap: "wrap", gap: "12px 16px", alignItems: "flex-end" }}
             >
@@ -160,10 +164,18 @@ export default function Board({ terms }: { terms: TermView[] }) {
             </form>
           )}
           <p style={{ margin: 0, fontSize: "14px", color: "#4A5463" }}>押さえた方は「申込書待ち」になります。郵送で申込書が届いたら、一覧の「申込書」ボタンを押してください。</p>
-          {msg && <p role="status" style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: msg.ok ? "#14532D" : "#A3281E" }}>{msg.msg}</p>}
+          {msg?.at === "hold" && <Msg r={msg} />}
+
         </div>
 
         <div style={box}>
+          {msg?.at === "list" && !undo && <Msg r={msg} />}
+          {msg?.at === "list" && undo && (
+            <div role="status" style={{ display: "flex", flexWrap: "wrap", gap: "10px 16px", alignItems: "center", background: "#FFF3CF", borderRadius: "6px", padding: "10px 14px" }}>
+              <span style={{ fontSize: "15px", fontWeight: 700 }}>{msg.msg}</span>
+              <button type="button" disabled={busy} onClick={() => run(() => restore(undo.id, undo.name))} style={btn("#14407C", "#FFFFFF", "#14407C")}>元に戻す</button>
+            </div>
+          )}
           <h2 style={h2}>
             申込者一覧<span style={{ fontSize: "14px", fontWeight: 500, color: "#4A5463" }}>（要対応・待ちの方が上に並びます。名前を押すと、その下に詳細とメモが開きます）</span>
           </h2>
@@ -174,11 +186,11 @@ export default function Board({ terms }: { terms: TermView[] }) {
               <table style={{ width: "100%", minWidth: "640px", fontSize: "16px", lineHeight: 1.5, textAlign: "left", borderCollapse: "separate", borderSpacing: 0 }}>
                 <thead>
                   <tr>
-                    <th scope="col" style={{ ...th, width: "15%" }}>状況</th>
-                    <th scope="col" style={{ ...th, width: "38%" }}>お名前</th>
+                    <th scope="col" style={{ ...th, width: "14%" }}>状況</th>
+                    <th scope="col" style={{ ...th, width: "35%" }}>お名前</th>
                     <th scope="col" style={{ ...th, width: "15%" }}>申込書</th>
-                    <th scope="col" style={{ ...th, width: "15%" }}>入金</th>
-                    <th scope="col" style={{ ...th, width: "17%" }}>操作</th>
+                    <th scope="col" style={{ ...th, width: "14%" }}>入金</th>
+                    <th scope="col" style={{ ...th, width: "22%" }}>操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -212,14 +224,28 @@ export default function Board({ terms }: { terms: TermView[] }) {
                           </button>
                         </td>
                         <td style={td}>
-                          <button type="button" disabled={busy} style={btn("#A3281E", "#FFFFFF", "#A3281E")}
-                            onClick={() => {
-                              if (!window.confirm(`${p.name} 様をキャンセルして、席を1つ空けますか？`)) return;
-                              if (openId === p.id) setOpenId(null);
-                              run(() => cancel(p.id, p.name));
-                            }}>
-                            キャンセル
-                          </button>
+                          {confirmId === p.id ? (
+                            <div style={{ display: "flex", flexDirection: "column", gap: "6px", alignItems: "stretch" }}>
+                              <span style={{ fontSize: "13px", fontWeight: 700, color: "#A3281E" }}>本当に？</span>
+                              <button type="button" disabled={busy} style={{ ...btn("#A3281E", "#A3281E", "#FFFFFF"), fontSize: "14px", padding: "0 8px" }}
+                                onClick={() => {
+                                  setConfirmId(null);
+                                  if (openId === p.id) setOpenId(null);
+                                  run(async () => {
+                                    const r = await cancel(p.id, p.name);
+                                    setUndo({ id: p.id, name: p.name });
+                                    return r;
+                                  }, "list", true);
+                                }}>
+                                キャンセルする
+                              </button>
+                              <button type="button" onClick={() => setConfirmId(null)} style={{ ...btn("#7C8AA0", "#FFFFFF", "#1B2430"), fontSize: "14px", padding: "0 8px" }}>やめる</button>
+                            </div>
+                          ) : (
+                            <button type="button" disabled={busy} style={btn("#A3281E", "#FFFFFF", "#A3281E")} onClick={() => setConfirmId(p.id)}>
+                              キャンセル
+                            </button>
+                          )}
                         </td>
                       </tr>
                       {openId === p.id && (
@@ -239,12 +265,33 @@ export default function Board({ terms }: { terms: TermView[] }) {
             </div>
           )}
           <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.7, color: "#4A5463" }}>
-            「申込書」「入金」のボタンは、押すたびに切り替わります（間違えたらもう一度押せば戻ります）。キャンセルした方は一覧から消え、席が1つ空きます。
+            「申込書」「入金」のボタンは、押すたびに切り替わります（間違えたらもう一度押せば戻ります）。キャンセルした方は一覧から消えて席が1つ空きますが、下の「キャンセルした方」からいつでも元に戻せます。
           </p>
+          {t.cancelled.length > 0 && (
+            <details style={{ borderTop: "1px solid #C9D1DC", paddingTop: "12px" }}>
+              <summary style={{ cursor: "pointer", fontSize: "16px", fontWeight: 700, color: "#14407C", minHeight: "32px" }}>キャンセルした方（{t.cancelled.length}人）</summary>
+              <ul style={{ listStyle: "none", margin: "10px 0 0", padding: 0, display: "flex", flexDirection: "column", gap: "8px" }}>
+                {t.cancelled.map((c) => (
+                  <li key={c.id} style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between", background: "#F4F6F9", borderRadius: "6px", padding: "8px 12px" }}>
+                    <span style={{ fontSize: "15px" }}>
+                      <strong>{c.name}</strong> 様　{c.tel}　<span style={{ color: "#4A5463", fontSize: "13px" }}>{c.at} にキャンセル</span>
+                    </span>
+                    <button type="button" disabled={busy || left <= 0} onClick={() => run(() => restore(c.id, c.name))} style={left <= 0 ? btn("#C9D1DC", "#F4F6F9", "#7C8AA0") : btn("#14407C", "#FFFFFF", "#14407C")}>
+                      {left <= 0 ? "満員のため戻せません" : "元に戻す"}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </div>
       </section>
     </main>
   );
+}
+
+function Msg({ r }: { r: Result }) {
+  return <p role="status" style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: r.ok ? "#14532D" : "#A3281E" }}>{r.msg}</p>;
 }
 
 /** 名前を押したときの詳細とメモ。メモは打つのをやめて少したつと自動で残る */
