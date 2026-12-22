@@ -6,6 +6,7 @@ import { submitYoyaku } from "@/app/yoyaku/actions";
 import { sampleTerm, type Schedule, type Term } from "./schedule";
 import { shrinkImage } from "./shrinkImage";
 import { KEYS, missing } from "./yoyakuCheck";
+import { PRIVACY_READY } from "@/data/privacy";
 
 
 /** 「見本を入力する」ボタンで入れる内容 */
@@ -33,7 +34,7 @@ function newToken() {
 }
 
 function blank(): State {
-  const o: State = { step: 1, course: "tama", term: null, subsidy: false, agree: false, agree2: false, photo: "", license: [], errText: "", sending: false, token: newToken(), startedAt: Date.now(), website: "" };
+  const o: State = { step: 1, course: "tama", term: null, subsidy: false, agree: false, agree2: false, agree3: false, photo: "", license: [], errText: "", sending: false, token: newToken(), startedAt: Date.now(), website: "" };
   KEYS.forEach((k) => {
     o[k] = "";
   });
@@ -95,6 +96,8 @@ export function useYoyaku({ start = 1, schedule, live = false, mailReady = false
     subsidy: s.subsidy,
     agree: s.agree,
     agree2: s.agree2,
+    agree3: s.agree3,
+    privacy: PRIVACY_READY,
     courses: COURSES.map(([k, name, sub]) => ({
       name,
       sub,
@@ -141,13 +144,14 @@ export function useYoyaku({ start = 1, schedule, live = false, mailReady = false
       const miss = missing(q, q.course);
       if (miss.length) return set({ errText: "まだ入力されていません：" + miss.join("、") });
       if (!q.agree || !q.agree2) return set({ errText: "「確認」の2つのチェックを入れてください。" });
+      if (PRIVACY_READY && !q.agree3) return set({ errText: "個人情報保護方針への同意のチェックを入れてください。" });
       if (!live) return set({ step: 3, errText: "" });
       if (!q.photo) return set({ errText: "証明写真を選んでください。" });
       if (c16 && !q.license.length) return set({ errText: "修了証・免許証の写し（両面）を選んでください。" });
       set({ sending: true, errText: "" });
       const fields: Record<string, string> = {};
       KEYS.forEach((k) => { fields[k] = q[k]; });
-      submitYoyaku({ token: q.token, course: q.course, term: q.term.key, subsidy: q.subsidy, agree: q.agree, agree2: q.agree2, fields, photo: q.photo, license: c16 ? q.license : [], website: q.website, elapsed: Date.now() - q.startedAt })
+      submitYoyaku({ token: q.token, course: q.course, term: q.term.key, subsidy: q.subsidy, agree: q.agree, agree2: q.agree2, agree3: q.agree3, fields, photo: q.photo, license: c16 ? q.license : [], website: q.website, elapsed: Date.now() - q.startedAt })
         .then((r) => set(r.ok ? { step: 3, sending: false, errText: "" } : { sending: false, errText: r.msg }))
         .catch(() => set({ sending: false, errText: "送信できませんでした。通信の状態を確かめて、もう一度「この内容で申し込む」を押してください。" }));
     },
@@ -156,7 +160,7 @@ export function useYoyaku({ start = 1, schedule, live = false, mailReady = false
     v[k] = s[k];
     v["set_" + k] = (e: Ev) => set({ [k]: e.target.value });
   });
-  ["subsidy", "agree", "agree2"].forEach((k) => {
+  ["subsidy", "agree", "agree2", "agree3"].forEach((k) => {
     v["chk_" + k] = (e: ChangeEvent<HTMLInputElement>) => set({ [k]: e.target.checked });
   });
 

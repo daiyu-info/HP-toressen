@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ChangeEvent } from "react";
+import { PRIVACY_READY } from "@/data/privacy";
 
 const KEYS = ["kind", "age", "years", "other", "body", "name", "kana", "corp", "tel", "mail"] as const;
 export const QUALS = [
@@ -61,7 +62,7 @@ export function useToiawase(initialKind: string) {
       if (!s[x[0]]) miss.push(x[1]);
     });
     if (!kyu && !s.body) miss.push("お問い合わせ内容");
-    if (!s.agree) miss.push("個人情報の取り扱いへの同意");
+    if (!s.agree) miss.push(PRIVACY_READY ? "個人情報保護方針への同意" : "個人情報の取り扱いへの同意");
     if (miss.length) {
       set({ err: "入力されていない項目があります：" + miss.join("、") });
       return;

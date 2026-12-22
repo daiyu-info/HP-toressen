@@ -1,6 +1,7 @@
 "use server";
 
 import { ACCEPT_WEB } from "@/data/yoyaku";
+import { PRIVACY_READY } from "@/data/privacy";
 import { MIN_MS, checkRate, duplicateTel, logSubmit } from "@/lib/antispam";
 import { dbUrl } from "@/lib/kanri/db";
 import { addApplication, type Upload } from "@/lib/kanri/ledger";
@@ -31,13 +32,14 @@ export async function submitYoyaku(input: {
   subsidy: boolean;
   agree: boolean;
   agree2: boolean;
+  agree3?: boolean;
   fields: Record<string, unknown>;
   photo: string;
   license: string[];
   website?: string; // 人には見えない欄（機械による送信の見分け用）
   elapsed?: number; // 入力画面を開いてから送るまでの時間（ミリ秒）
 }): Promise<SubmitResult> {
-  if (!ACCEPT_WEB || !dbUrl()) return { ok: false, msg: "ただいまWebでのお申し込みは受け付けていません。お電話（072-292-6149）でお申し込みください。" };
+  if (!ACCEPT_WEB || !PRIVACY_READY || !dbUrl()) return { ok: false, msg: "ただいまWebでのお申し込みは受け付けていません。お電話（072-292-6149）でお申し込みください。" };
   // 機械による送信らしいものは、受け付けたふりをして何も保存しない
   if (String(input?.website ?? "").trim()) return { ok: true };
   if (!(Number(input?.elapsed) >= MIN_MS)) return { ok: false, msg: "入力内容をもう一度確かめてから、「この内容で申し込む」を押してください。" };
@@ -50,6 +52,7 @@ export async function submitYoyaku(input: {
   const miss = missing(data, course);
   if (miss.length) return { ok: false, msg: "まだ入力されていません：" + miss.join("、") };
   if (!input.agree || !input.agree2) return { ok: false, msg: "「確認」の2つのチェックを入れてください。" };
+  if (!input.agree3) return { ok: false, msg: "個人情報保護方針への同意のチェックを入れてください。" };
   const photo = image(input.photo, "photo");
   if (!photo) return { ok: false, msg: "証明写真を選んでください。" };
   const license = (Array.isArray(input.license) ? input.license.slice(0, 4) : []).map((x) => image(x, "license"));

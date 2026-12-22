@@ -553,6 +553,12 @@ export default function YoyakuPage({ start = 1, schedule, live = false, mailRead
                     <input type="checkbox" checked={v.agree2} onChange={v.chk_agree2} style={{ width: "24px", height: "24px", flex: "none", margin: "2px 0 0" }} />
                     <span>申込書の同意事項（虚偽の記載がないこと、反社会的勢力に属さないこと、講習の妨害をしないことなど）に同意します。</span>
                   </label>
+                  {v.privacy && (
+                    <label style={{ display: "flex", gap: "12px", alignItems: "flex-start", fontSize: "16px", lineHeight: "1.7", padding: "6px 0", gridColumn: "1 / -1" }}>
+                      <input type="checkbox" checked={v.agree3} onChange={v.chk_agree3} style={{ width: "24px", height: "24px", flex: "none", margin: "2px 0 0" }} />
+                      <span><Link href="/privacy" target="_blank" style={{ color: "#14407C", fontWeight: 700 }}>個人情報保護方針</Link>を確認し、同意します。</span>
+                    </label>
+                  )}
                 </div>
               </section>
               {v.err && (
