@@ -119,6 +119,11 @@ export default function YoyakuPage({ start = 1, schedule, live = false, mailRead
           <>
             <section style={{ display: "flex", flexDirection: "column", gap: "26px" }}>
               <h1 style={{ margin: "0", fontSize: "28px", lineHeight: "1.4", fontWeight: "900", color: "#14407C" }}>申込書の内容を入力</h1>
+              {/* 人には見えない欄。機械による送信の見分けに使う（入力しないでください） */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", top: "auto", width: "1px", height: "1px", overflow: "hidden" }}>
+                <label htmlFor="website">この欄は入力しないでください</label>
+                <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" value={v.website} onChange={v.setWebsite} />
+              </div>
               <div style={{ background: "#EEF2F7", borderRadius: "6px", padding: "18px 20px", fontSize: "16px", lineHeight: "1.8" }}>
                 <strong style={{ fontSize: "18px", color: "#14407C" }}>{v.selCourse}</strong>
                 <br />

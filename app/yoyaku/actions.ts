@@ -1,6 +1,7 @@
 "use server";
 
 import { ACCEPT_WEB } from "@/data/yoyaku";
+import { MIN_MS, checkRate, duplicateTel, logSubmit } from "@/lib/antispam";
 import { dbUrl } from "@/lib/kanri/db";
 import { addApplication, type Upload } from "@/lib/kanri/ledger";
 import { getScheduleLive } from "@/lib/scheduleLive";
@@ -33,8 +34,13 @@ export async function submitYoyaku(input: {
   fields: Record<string, unknown>;
   photo: string;
   license: string[];
+  website?: string; // 人には見えない欄（機械による送信の見分け用）
+  elapsed?: number; // 入力画面を開いてから送るまでの時間（ミリ秒）
 }): Promise<SubmitResult> {
   if (!ACCEPT_WEB || !dbUrl()) return { ok: false, msg: "ただいまWebでのお申し込みは受け付けていません。お電話（072-292-6149）でお申し込みください。" };
+  // 機械による送信らしいものは、受け付けたふりをして何も保存しない
+  if (String(input?.website ?? "").trim()) return { ok: true };
+  if (!(Number(input?.elapsed) >= MIN_MS)) return { ok: false, msg: "入力内容をもう一度確かめてから、「この内容で申し込む」を押してください。" };
   const course = String(input?.course);
   if (!(COURSE_KEYS as readonly string[]).includes(course)) return { ok: false, msg: "コースを選び直してください。" };
   const token = String(input.token ?? "").slice(0, 64);
@@ -57,6 +63,11 @@ export async function submitYoyaku(input: {
   if (term.status === "満員") return { ok: false, msg: "選んだ日程は満員になりました。日程を選び直してください。" };
 
   try {
+    const busy = await checkRate();
+    if (busy) return { ok: false, msg: busy };
+    if (await duplicateTel(termCourse, term.key.split("|")[1], data.tel)) {
+      return { ok: false, msg: "同じ電話番号で、この日程にすでにお申し込みがあります。内容を変えたいときは、お電話（072-292-6149）でご連絡ください。" };
+    }
     const r = await addApplication({
       token,
       course,
@@ -67,6 +78,7 @@ export async function submitYoyaku(input: {
       files: [photo, ...(course === "c16" ? (license as Upload[]) : [])],
     });
     if (!r.ok) return { ok: false, msg: "選んだ日程は満員になりました。日程を選び直してください。" };
+    await logSubmit();
     return { ok: true };
   } catch (e) {
     console.error("Web申し込みを保存できませんでした", e);
