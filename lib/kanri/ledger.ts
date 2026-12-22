@@ -19,6 +19,7 @@ export type TermView = {
   due: string; // 申込書・入金の締切（開始日の1週間前）
   past: boolean; // 締切を過ぎている
   people: Person[];
+  cancelled: (Person & { at: string })[]; // キャンセルした方（新しい順）。元に戻せる
 };
 
 const COURSE_NAME = { tama: "玉掛け技能講習", crane: "小型移動式クレーン運転技能講習" } as const;
@@ -36,24 +37,28 @@ export function isTerm(course: string, start: string) {
   return SCHEDULE.some((x) => x.course === course && x.start === start);
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const person = (r: any): Person => ({ id: Number(r.id), name: r.name, tel: r.tel, via: r.via, form: r.form, paid: r.paid, memo: r.memo });
+
 export async function getBoard(today: Date): Promise<TermView[]> {
   await ensureSchema();
   const list = terms(today);
   const { rows } = await db().query(
-    `select id, course, to_char(start, 'YYYY-MM-DD') as start, name, tel, via, form, paid, memo
-       from bookings where cancelled_at is null order by created_at, id`,
+    `select id, course, to_char(start, 'YYYY-MM-DD') as start, name, tel, via, form, paid, memo,
+            to_char(cancelled_at at time zone 'Asia/Tokyo', 'FMMM"月"FMDD"日" HH24:MI') as at
+       from bookings order by created_at, id`,
   );
   return list.map((x) => {
     const s = day(x.start), e = day(x.end), due = addDays(s, -7);
+    const mine = rows.filter((r) => r.course === x.course && r.start === x.start);
     return {
       key: termKey(x.course, x.start),
       course: COURSE_NAME[x.course],
       date: `${wareki(s)}〜${shortEnd(s, e)}`,
       due: wareki(due),
       past: today > due,
-      people: rows
-        .filter((r) => r.course === x.course && r.start === x.start)
-        .map((r) => ({ id: Number(r.id), name: r.name, tel: r.tel, via: r.via, form: r.form, paid: r.paid, memo: r.memo })),
+      people: mine.filter((r) => !r.at).map(person),
+      cancelled: mine.filter((r) => r.at).reverse().map((r) => ({ ...person(r), at: r.at })),
     };
   });
 }
@@ -93,4 +98,29 @@ export async function setMemo(id: number, memo: string) {
 export async function cancelBooking(id: number) {
   await ensureSchema();
   await db().query(`update bookings set cancelled_at = now() where id = $1 and cancelled_at is null`, [id]);
+}
+
+/**
+ * キャンセルを元に戻す。空いている席に入れ直す（満員なら戻せず false）。
+ * 同じ瞬間に別の方が同じ席を取ったときは、データベースの決まりで弾かれるので、もう一度探す。
+ */
+export async function restoreBooking(id: number) {
+  await ensureSchema();
+  for (let i = 0; i < 5; i++) {
+    const { rows } = await db().query(
+      `select s from bookings b, generate_series(1, ${CAPACITY}) as s
+        where b.id = $1 and b.cancelled_at is not null
+          and s not in (select seat from bookings where course = b.course and start = b.start and cancelled_at is null)
+        order by s limit 1`,
+      [id],
+    );
+    if (!rows.length) return false;
+    try {
+      const r = await db().query(`update bookings set seat = $2, cancelled_at = null where id = $1 and cancelled_at is not null`, [id, rows[0].s]);
+      return r.rowCount === 1;
+    } catch (e) {
+      if ((e as { code?: string }).code !== "23505") throw e;
+    }
+  }
+  return false;
 }
