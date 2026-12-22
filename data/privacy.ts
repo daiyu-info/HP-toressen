@@ -11,5 +11,5 @@
  */
 export const PRIVACY_READY = false;
 
-/** 制定日（ホームページに載せる日。公開するときに入れる。例：令和9年1月10日） */
-export const PRIVACY_DATE = "【令和　年　月　日】";
+/** 制定日（ホームページに載せる日。今は仮に令和8年12月22日。あとから変えてよい） */
+export const PRIVACY_DATE = "令和8年12月22日";
