@@ -68,12 +68,29 @@ export function shortEnd(s: Date, e: Date) {
   return `${e.getUTCDate()}日${wd(e)}`;
 }
 
-function toTerm(x: ScheduleEntry, today: Date): Term {
+const LEVEL = ["空きあり", "残りわずか", "満員"] as const;
+
+/** 台帳の申込人数からの空き状況（定員10人、残り3人以下で「残りわずか」） */
+export function seatStatus(n: number) {
+  return n >= 10 ? "満員" : 10 - n <= 3 ? "残りわずか" : "空きあり";
+}
+
+/**
+ * 表に出す空き状況。台帳の人数（count）があれば、それと data/schedule.ts の status のうち厳しいほう。
+ * （data/schedule.ts で「満員」にすれば、人数に関係なく締め切れる）
+ */
+function seat(x: ScheduleEntry, count?: number) {
+  if (count == null) return x.status;
+  const a = LEVEL.indexOf(x.status), b = LEVEL.indexOf(seatStatus(count) as (typeof LEVEL)[number]);
+  return LEVEL[Math.max(a, b)];
+}
+
+function toTerm(x: ScheduleEntry, today: Date, count?: number): Term {
   const s = day(x.start), e = day(x.end), due = addDays(s, -7);
   return {
     from: wareki(s),
     to: shortEnd(s, e),
-    status: today >= s ? "受付終了" : x.status, // 開始日の前日まで受け付ける
+    status: today >= s ? "受付終了" : seat(x, count), // 開始日の前日まで受け付ける
     form: [reiwa(s), s.getUTCMonth() + 1, s.getUTCDate(), reiwa(e), e.getUTCMonth() + 1, e.getUTCDate()],
     due: wareki(due),
     late: today > due,
@@ -84,15 +101,16 @@ function toTerm(x: ScheduleEntry, today: Date): Term {
  * いま表示する日程。
  * - 最終日を過ぎたものは出さない
  * - 開始日が PUBLISH_MONTHS か月先より後のものは、まだ出さない
+ * - counts（台帳の申込人数。キーは "tama|2027-01-19"）を渡すと、空き状況を人数から出す
  */
-export function getSchedule(opts: { today?: string; mitei?: boolean } = {}): Schedule {
+export function getSchedule(opts: { today?: string; mitei?: boolean; counts?: Record<string, number> | null } = {}): Schedule {
   const today = todayJST(opts.today);
   const limit = addMonths(today, PUBLISH_MONTHS);
   const pick = (c: Course) =>
     SCHEDULE
       .filter((x) => x.course === c && day(x.end) >= today && day(x.start) <= limit)
       .sort((a, b) => a.start.localeCompare(b.start))
-      .map((x) => toTerm(x, today));
+      .map((x) => toTerm(x, today, opts.counts ? (opts.counts[`${x.course}|${x.start}`] ?? 0) : undefined));
   const force = FORCE_MITEI || !!opts.mitei;
   const tama = force ? [] : pick("tama");
   const crane = force ? [] : pick("crane");

@@ -124,3 +124,12 @@ export async function restoreBooking(id: number) {
   }
   return false;
 }
+
+/** 講習ごとの申込人数（キャンセルした方は数えない）。キーは "tama|2027-01-19" */
+export async function seatCounts(): Promise<Record<string, number>> {
+  await ensureSchema();
+  const { rows } = await db().query(
+    `select course, to_char(start, 'YYYY-MM-DD') as start, count(*)::int as n from bookings where cancelled_at is null group by 1, 2`,
+  );
+  return Object.fromEntries(rows.map((r) => [termKey(r.course, r.start), r.n]));
+}
