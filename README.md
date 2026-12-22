@@ -77,7 +77,7 @@ export const SCHEDULE: ScheduleEntry[] = [
 確認用の `?start=` `?today=` `?mitei=` を付けたときは、いつも見本のままです。
 いたずら対策（`lib/antispam.ts`）：人には見えない入力欄、入力画面を開いてから8秒未満の送信は受け付けない、同じ IP アドレスから1時間に10件・1日に30件まで、同じ日程に同じ電話番号は1件まで。
 
-※ 個人情報保護方針（`/privacy`）は下書きです。`data/privacy.ts` の【 】を決めて `PRIVACY_READY` を `true` にすると公開され、フッターのリンク・Web申し込みの同意欄・お問い合わせフォームの同意欄のリンクも出ます。それまでは `/privacy?preview=1` でだけ見られます（検索には出しません）。Web申し込みは `PRIVACY_READY` が `true` でないと受け付けません。
+※ 個人情報保護方針（`/privacy`）は下書きです。`data/privacy.ts` の制定日を公開する日にして `PRIVACY_READY` を `true` にすると公開され、フッターのリンク・Web申し込みの同意欄・お問い合わせフォームの同意欄のリンクも出ます。それまでは `/privacy?preview=1` でだけ見られます（検索には出しません）。Web申し込みは `PRIVACY_READY` が `true` でないと受け付けません。
 
 ## 予約台帳（管理画面）の設定
 

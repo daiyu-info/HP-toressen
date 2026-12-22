@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SiteFooter from "@/components/SiteFooter";
-import { PRIVACY_FILL } from "@/data/privacy";
+import { PRIVACY_DATE } from "@/data/privacy";
 
 /** 1〜6 の項目（7 お問い合わせ窓口・8 改定は下に直接書く） */
 const SECTIONS: { title: string; lead?: string; items?: string[]; after?: string }[] = [
@@ -93,7 +93,7 @@ export default function PrivacyPage({ draft = false }: { draft?: boolean }) {
       <main>
         {draft && (
           <div role="note" style={{ background: "#FFF3CF", fontSize: "15px", lineHeight: "1.6", padding: "10px 20px", textAlign: "center" }}>
-            公開前の下書きです。【 】の所を決めて data/privacy.ts を書き換え、PRIVACY_READY を true にすると公開されます。
+            公開前の下書きです。data/privacy.ts の制定日を公開する日にして、PRIVACY_READY を true にすると公開されます。
           </div>
         )}
         <section style={{ background: "#EEF2F7", padding: "clamp(28px, 4vw, 44px) 0" }}>
@@ -128,8 +128,8 @@ export default function PrivacyPage({ draft = false }: { draft?: boolean }) {
                 <dt style={{ fontWeight: 700 }}>事業者名</dt><dd style={{ margin: 0 }}>株式会社大雄工業</dd>
                 <dt style={{ fontWeight: 700 }}>代表者</dt><dd style={{ margin: 0 }}>代表取締役　中西 雄一</dd>
                 <dt style={{ fontWeight: 700 }}>所在地</dt><dd style={{ margin: 0 }}>〒590-0152 大阪府堺市南区和田2934-4</dd>
-                <dt style={{ fontWeight: 700 }}>窓口</dt><dd style={{ margin: 0 }}>堺トレーニングセンター {PRIVACY_FILL.dept}</dd>
-                <dt style={{ fontWeight: 700 }}>電話</dt><dd style={{ margin: 0 }}><a href="tel:0722926149">072-292-6149</a>（受付時間：{PRIVACY_FILL.hours}）</dd>
+                <dt style={{ fontWeight: 700 }}>窓口</dt><dd style={{ margin: 0 }}>堺トレーニングセンター</dd>
+                <dt style={{ fontWeight: 700 }}>電話</dt><dd style={{ margin: 0 }}><a href="tel:0722926149">072-292-6149</a></dd>
               </dl>
             </section>
             <section style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -137,7 +137,7 @@ export default function PrivacyPage({ draft = false }: { draft?: boolean }) {
               <p style={{ margin: 0 }}>当社は、法令の改正その他必要に応じて、本方針を改定することがあります。改定後の本方針は、本ページに掲載した時点から効力を生じるものとします。</p>
             </section>
             <p style={{ margin: 0, textAlign: "right" }}>
-              制定日：{PRIVACY_FILL.date}
+              制定日：{PRIVACY_DATE}
               <br />
               株式会社大雄工業
               <br />
