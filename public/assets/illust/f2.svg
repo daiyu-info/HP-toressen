@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 300">
+<rect width="500" height="300" fill="#E6EDF5"/>
+<rect x="0" y="240" width="500" height="60" fill="#C9D6E6"/>
+<!-- instructor -->
+<g>
+<path d="M150 300 q0 -88 60 -88 q60 0 60 88z" fill="#14407C"/>
+<rect x="198" y="200" width="24" height="18" fill="#F2D6BE"/>
+<circle cx="210" cy="168" r="36" fill="#F2D6BE"/>
+<path d="M170 162 a40 40 0 0 1 80 0 z" fill="#DDAE35"/><rect x="164" y="158" width="92" height="9" rx="4" fill="#DDAE35"/>
+<circle cx="198" cy="174" r="3.5" fill="#0C1B34"/><circle cx="222" cy="174" r="3.5" fill="#0C1B34"/>
+<path d="M200 188 q10 9 20 0" fill="none" stroke="#0C1B34" stroke-width="3" stroke-linecap="round"/>
+<path d="M258 236 L330 150" stroke="#14407C" stroke-width="20" stroke-linecap="round"/>
+<circle cx="334" cy="146" r="12" fill="#F2D6BE"/>
+<rect x="180" y="226" width="60" height="10" fill="#DDAE35"/>
+</g>
+<!-- speech bubble with check -->
+<rect x="330" y="40" width="130" height="86" rx="14" fill="#fff" stroke="#14407C" stroke-width="5"/>
+<path d="M352 126 l-6 22 l24 -22" fill="#fff" stroke="#14407C" stroke-width="5" stroke-linejoin="round"/>
+<path d="M368 84 l18 18 l38 -40" fill="none" stroke="#DDAE35" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<!-- hook -->
+<line x1="80" y1="0" x2="80" y2="110" stroke="#14407C" stroke-width="5"/>
+<rect x="66" y="108" width="28" height="22" rx="4" fill="#14407C"/>
+<path d="M80 130 v18 q0 24 -20 24 q-16 0 -16 -16" fill="none" stroke="#14407C" stroke-width="8" stroke-linecap="round"/>
+</svg>

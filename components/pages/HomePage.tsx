@@ -134,7 +134,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(155px, 1fr))", gap: "14px" }}>
               <div style={{ background: "#14407C", color: "#FFFFFF", borderTop: "10px solid #DDAE35", borderRadius: "6px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div style={{ background: "#D8E0EA" }}>
-                  <img src="/assets/images/f1.jpg" alt="重機の前に並ぶスタッフ" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
+                  <img src="/assets/illust/f1.svg" alt="" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
                 </div>
                 <h3 style={{ margin: "0", padding: "16px 10px 20px", fontSize: "clamp(16px, 1.6vw, 19px)", lineHeight: "1.6", textWrap: "balance", fontWeight: "900", textAlign: "center" }}>
                   <span style={{ display: "inline-block" }}>学びやすい、</span>
@@ -144,7 +144,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               </div>
               <div style={{ background: "#14407C", color: "#FFFFFF", borderTop: "10px solid #DDAE35", borderRadius: "6px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div style={{ background: "#D8E0EA" }}>
-                  <img src="/assets/images/f2.jpg" alt="講師の中西雄一" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
+                  <img src="/assets/illust/f2.svg" alt="" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
                 </div>
                 <h3 style={{ margin: "0", padding: "16px 10px 20px", fontSize: "clamp(16px, 1.6vw, 19px)", lineHeight: "1.6", textWrap: "balance", fontWeight: "900", textAlign: "center" }}>
                   <span style={{ display: "inline-block" }}>ベテラン技術者の</span>
@@ -153,7 +153,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               </div>
               <div style={{ background: "#14407C", color: "#FFFFFF", borderTop: "10px solid #DDAE35", borderRadius: "6px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div style={{ background: "#D8E0EA" }}>
-                  <img src="/assets/images/f3.jpg" alt="大阪府の地図とセンターの場所" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
+                  <img src="/assets/illust/f3.svg" alt="" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
                 </div>
                 <h3 style={{ margin: "0", padding: "16px 10px 20px", fontSize: "clamp(16px, 1.6vw, 19px)", lineHeight: "1.6", textWrap: "balance", fontWeight: "900", textAlign: "center" }}>
                   <span style={{ display: "inline-block" }}>大阪労働局の</span>
@@ -162,7 +162,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               </div>
               <div style={{ background: "#14407C", color: "#FFFFFF", borderTop: "10px solid #DDAE35", borderRadius: "6px", overflow: "hidden", display: "flex", flexDirection: "column" }}>
                 <div style={{ background: "#D8E0EA" }}>
-                  <img src="/assets/images/f4.jpg" alt="重機の前で両手を広げるスタッフ" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
+                  <img src="/assets/illust/f4.svg" alt="" style={{ display: "block", width: "100%", aspectRatio: "5 / 3", objectFit: "cover", borderRadius: "0" }} />
                 </div>
                 <h3 style={{ margin: "0", padding: "16px 10px 20px", fontSize: "clamp(16px, 1.6vw, 19px)", lineHeight: "1.6", textWrap: "balance", fontWeight: "900", textAlign: "center" }}>
                   <span style={{ display: "inline-block" }}>通いやすい</span>
