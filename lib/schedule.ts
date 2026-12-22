@@ -8,6 +8,7 @@ export type Course = "tama" | "crane";
 
 /** ページに渡す日程（JSON にできる形） */
 export type Term = {
+  key: string; // 例: tama|2027-01-19（予約台帳の講習を表す）
   from: string; // 例: 令和9年1月19日（火）
   to: string; // 例: 21日（木）
   status: string; // 空きあり / 残りわずか / 満員 / 受付終了
@@ -88,6 +89,7 @@ function seat(x: ScheduleEntry, count?: number) {
 function toTerm(x: ScheduleEntry, today: Date, count?: number): Term {
   const s = day(x.start), e = day(x.end), due = addDays(s, -7);
   return {
+    key: `${x.course}|${x.start}`,
     from: wareki(s),
     to: shortEnd(s, e),
     status: today >= s ? "受付終了" : seat(x, count), // 開始日の前日まで受け付ける

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import YoyakuPage from "@/components/pages/YoyakuPage";
+import { ACCEPT_WEB, MAIL_READY } from "@/data/yoyaku";
+import { dbUrl } from "@/lib/kanri/db";
 import { getScheduleLive } from "@/lib/scheduleLive";
 
 export const metadata: Metadata = { title: "Web申し込み" };
@@ -14,5 +16,8 @@ type Props = { searchParams: Promise<{ start?: string; mitei?: string; today?: s
 export default async function Page({ searchParams }: Props) {
   const { start, mitei, today } = await searchParams;
   const schedule = await getScheduleLive({ today, mitei: mitei === "true" });
-  return <YoyakuPage key={today ?? ""} start={Number(start) || 1} schedule={schedule} />;
+  // 本当に受け付けるのは、data/yoyaku.ts の ACCEPT_WEB が true で、予約台帳がつながっているときだけ。
+  // 確認用の ?start= ?today= ?mitei= を付けたときは、いつも見本のまま
+  const live = ACCEPT_WEB && !!dbUrl() && !start && !today && !mitei;
+  return <YoyakuPage key={today ?? ""} start={Number(start) || 1} schedule={schedule} live={live} mailReady={MAIL_READY} />;
 }

@@ -5,12 +5,14 @@ import Link from "next/link";
 import { useYoyaku } from "@/lib/yoyaku";
 import type { Schedule } from "@/lib/schedule";
 
-export default function YoyakuPage({ start = 1, schedule }: { start?: number; schedule: Schedule }) {
-  const v = useYoyaku({ start, schedule });
+export default function YoyakuPage({ start = 1, schedule, live = false, mailReady = false }: { start?: number; schedule: Schedule; live?: boolean; mailReady?: boolean }) {
+  const v = useYoyaku({ start, schedule, live, mailReady });
   return (
     <>
     <div style={{ background: "#FFFFFF", color: "#1B2430", fontFamily: "'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif", minHeight: "100%", overflowWrap: "anywhere" }}>
-      <div style={{ background: "#FFF3CF", fontSize: "15px", lineHeight: "1.6", padding: "10px 20px", textAlign: "center" }}>見本の画面です。日付と空き状況は仮のもので、入力した内容はどこにも送られません。</div>
+      {v.sampleMode && (
+        <div style={{ background: "#FFF3CF", fontSize: "15px", lineHeight: "1.6", padding: "10px 20px", textAlign: "center" }}>見本の画面です。日付と空き状況は仮のもので、入力した内容はどこにも送られません。</div>
+      )}
       <header style={{ background: "#14407C", color: "#FFFFFF", padding: "16px 20px" }}>
         <div style={{ maxWidth: "820px", margin: "0 auto", display: "flex", flexWrap: "wrap", gap: "6px 24px", alignItems: "baseline", justifyContent: "space-between" }}>
           <Link href="/" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "22px", fontWeight: "900" }}>堺トレーニングセンター</Link>
@@ -124,9 +126,11 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                 <br />
                 受講料 {v.selFee}（テキスト代・税込）
               </div>
+              {v.sampleMode && (
               <div>
                 <button type="button" onClick={v.sample} style={{ minHeight: "52px", padding: "0 26px", borderRadius: "4px", font: "inherit", fontSize: "17px", fontWeight: "700", cursor: "pointer", background: "#FFFFFF", color: "#14407C", border: "2px solid #14407C" }}>見本の内容を自動で入れる</button>
               </div>
+              )}
               <section style={{ display: "flex", flexDirection: "column", gap: "16px", borderTop: "2px solid #14407C", paddingTop: "18px" }}>
                 <h2 style={{ margin: "0", fontSize: "21px", fontWeight: "900", color: "#14407C" }}>受講する方</h2>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "18px 20px" }}>
@@ -478,7 +482,8 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                           修了証・免許証の写し（両面）
                           <span style={{ fontSize: "14px", background: "#A3281E", color: "#FFFFFF", padding: "1px 8px", borderRadius: "3px" }}>必須</span>
                         </label>
-                        <input id="licfile" type="file" accept="image/*" multiple style={{ font: "inherit", fontSize: "16px", minHeight: "50px" }} />
+                        <input id="licfile" type="file" accept="image/*" multiple onChange={v.setLicense} style={{ font: "inherit", fontSize: "16px", minHeight: "50px" }} />
+                        {v.licCount > 0 && <span style={{ fontSize: "15px", lineHeight: "1.6" }}>{v.licCount}枚選びました。表と裏の2枚を選んでください（1枚に両面が写っていれば1枚で大丈夫です）。</span>}
                       </div>
                     </div>
                   </section>
@@ -493,7 +498,7 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                       <span style={{ fontSize: "14px", background: "#A3281E", color: "#FFFFFF", padding: "1px 8px", borderRadius: "3px" }}>必須</span>
                     </label>
                     <input id="photofile" type="file" accept="image/*" onChange={v.setPhoto} style={{ font: "inherit", fontSize: "16px", minHeight: "50px" }} />
-                    <span style={{ fontSize: "15px", lineHeight: "1.6" }}>スマホで撮った写真も選べます。見本では、選ばなくても先に進めます。</span>
+                    <span style={{ fontSize: "15px", lineHeight: "1.6" }}>スマホで撮った写真も選べます。{v.sampleMode ? "見本では、選ばなくても先に進めます。" : "顔がはっきり写った、正面からの写真を選んでください。"}</span>
                   </div>
                 </div>
               </section>
@@ -551,7 +556,7 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                 </>
               )}
               <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-                <button type="button" onClick={v.submit} style={{ minHeight: "52px", padding: "0 26px", borderRadius: "4px", font: "inherit", fontSize: "17px", fontWeight: "700", cursor: "pointer", background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35" }}>この内容で申し込む</button>
+                <button type="button" onClick={v.submit} disabled={v.sending} style={{ minHeight: "52px", padding: "0 26px", borderRadius: "4px", font: "inherit", fontSize: "17px", fontWeight: "700", cursor: "pointer", background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35" }}>{v.sending ? "送信しています…" : "この内容で申し込む"}</button>
                 <button type="button" onClick={v.back} style={{ minHeight: "52px", padding: "0 26px", borderRadius: "4px", font: "inherit", fontSize: "17px", fontWeight: "700", cursor: "pointer", background: "#FFFFFF", color: "#14407C", border: "2px solid #14407C" }}>日程を選び直す</button>
               </div>
             </section>
@@ -610,11 +615,17 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                   </div>
                 </dl>
               </div>
+              {v.mailReady ? (
               <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8", background: "#EEF2F7", borderRadius: "6px", padding: "14px 18px" }}>
                 同じ内容を{" "}
                 <strong>{v.mailTo}</strong>
                 {" "}宛にメールでお送りしました。メールが届かない場合は、お問い合わせフォームまたはお電話（072-292-6149）にてご連絡ください。
               </p>
+              ) : (
+              <p style={{ margin: "0", fontSize: "16px", lineHeight: "1.8", background: "#EEF2F7", borderRadius: "6px", padding: "14px 18px" }}>
+                この画面を印刷するか、写真に撮って控えにしてください。お申し込みの内容について、事務所からお電話することがあります。ご不明な点は、お電話（072-292-6149）にてご連絡ください。
+              </p>
+              )}
               <p style={{ margin: "0", fontSize: "17px", lineHeight: "1.8" }}>申込書の郵送は不要です。講習当日は、本人確認書類（運転免許証、マイナンバーカードなど）をお持ちください。</p>
               <div style={{ background: "#EEF2F7", borderRadius: "6px", padding: "18px 20px", fontSize: "16px", lineHeight: "1.8" }}>
                 <strong style={{ fontSize: "18px", color: "#14407C" }}>{v.selCourse}</strong>
@@ -623,6 +634,8 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                 <br />
                 受講料 {v.selFee}（テキスト代・税込）
               </div>
+              {v.sampleMode && (
+              <>
               <div>
                 <button type="button" onClick={v.reset} style={{ minHeight: "52px", padding: "0 26px", borderRadius: "4px", font: "inherit", fontSize: "17px", fontWeight: "700", cursor: "pointer", background: "#FFFFFF", color: "#14407C", border: "2px solid #14407C" }}>見本を最初から試す</button>
               </div>
@@ -738,6 +751,8 @@ export default function YoyakuPage({ start = 1, schedule }: { start?: number; sc
                   </>
                 )}
               </div>
+              </>
+              )}
             </section>
           </>
         )}

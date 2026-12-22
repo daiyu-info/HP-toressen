@@ -16,6 +16,7 @@ function judge(p: Person, past: boolean): { st: string; k: K; order: number; rea
 }
 
 const seat = (n: number) => (n >= CAP ? ["満員", "#E3E8EF", "#4A5463"] : CAP - n <= 3 ? ["残りわずか", "#FDE9C4", "#7A3E00"] : ["空きあり", "#DDF0E3", "#14532D"]);
+const COURSE_LABEL: Record<string, string> = { tama: "玉掛け（19時間）", c20: "小型移動式クレーン（20時間）", c16: "小型移動式クレーン（16時間）" };
 const via = (p: Person) => (p.via === "web" ? "Webで申し込み" : "電話で仮押さえ → 郵送");
 
 const box = { background: "#FFFFFF", borderRadius: "8px", padding: "22px 24px", display: "flex", flexDirection: "column", gap: "14px" } as const;
@@ -315,7 +316,10 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
   };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
-  const files = p.form ? (p.via === "web" ? "申込書PDF・証明写真（Web申し込みをつないだら、ここから開けます）" : "郵送で受け取り済み（原本は事務所）") : "まだ届いていません";
+  const files = p.app ? "下のボタンから開けます" : p.form ? "郵送で受け取り済み（原本は事務所）" : "まだ届いていません";
+  const link = (href: string, label: string) => (
+    <a key={href} href={href} target="_blank" rel="noopener" style={{ ...btn("#14407C", "#FFFFFF", "#14407C"), display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{label}</a>
+  );
   const dd = { margin: 0 } as const, dt = { fontWeight: 700, color: "#14407C" } as const;
   return (
     <div style={{ border: "2px solid #14407C", borderRadius: "8px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "12px", background: "#F7F9FC" }}>
@@ -328,7 +332,16 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
         <div><dt style={dt}>受付</dt><dd style={dd}>{via(p)}</dd></div>
         <div><dt style={dt}>状況</dt><dd style={dd}>{st}</dd></div>
         <div><dt style={dt}>申込書・写真</dt><dd style={dd}>{files}</dd></div>
+        {p.app && <div><dt style={dt}>コース</dt><dd style={dd}>{COURSE_LABEL[p.app.course] ?? p.app.course}</dd></div>}
+        {p.app?.mail && <div><dt style={dt}>メール</dt><dd style={{ ...dd, overflowWrap: "anywhere" }}>{p.app.mail}</dd></div>}
       </dl>
+      {p.app && (
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          {link(`/kanri/files/${p.id}/form`, "申込書のPDFを開く")}
+          {p.app.photo > 0 && link(`/kanri/files/${p.app.photo}/file`, "証明写真を見る")}
+          {p.app.license.map((id, i) => link(`/kanri/files/${id}/file`, `修了証・免許証の写し${p.app!.license.length > 1 ? i + 1 : ""}`))}
+        </div>
+      )}
       <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
         <label htmlFor="memo" style={{ fontSize: "15px", fontWeight: 700 }}>メモ（事務所の方だけが見られます）</label>
         <textarea id="memo" rows={4} value={memo}

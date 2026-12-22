@@ -54,6 +54,22 @@ export function ensureSchema() {
           cancelled_at timestamptz
         );
         create unique index if not exists bookings_seat on bookings (course, start, seat) where cancelled_at is null;
+        create table if not exists applications (
+          booking_id bigint primary key references bookings (id),
+          token text unique,
+          course text not null,
+          data jsonb not null,
+          term_form jsonb not null,
+          applied_at timestamptz not null default now()
+        );
+        create table if not exists booking_files (
+          id bigserial primary key,
+          booking_id bigint not null references bookings (id),
+          kind text not null,
+          type text not null,
+          data bytea not null
+        );
+        create index if not exists booking_files_booking on booking_files (booking_id);
       `)
       .then(() => undefined)
       .catch((e) => {
