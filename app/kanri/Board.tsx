@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useTransition } from "react";
+import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import type { Person, TermView } from "@/lib/kanri/ledger";
 import { cancel, hold, saveMemo, toggle, type Result } from "./actions";
 
@@ -50,7 +50,6 @@ export default function Board({ terms }: { terms: TermView[] }) {
   const rows = t.people.map((p, i) => ({ p, j: judge(p, t.past), i })).sort((a, b) => a.j.order - b.j.order || a.i - b.i);
   const ngRows = rows.filter((r) => r.j.k === "ng");
   const cnt = (k: K) => rows.filter((r) => r.j.k === k).length;
-  const op = rows.find((r) => r.p.id === openId);
 
   const run = (fn: () => Promise<Result | void>) =>
     start(async () => {
@@ -165,9 +164,8 @@ export default function Board({ terms }: { terms: TermView[] }) {
         </div>
 
         <div style={box}>
-          {op && <Detail key={op.p.id} p={op.p} st={op.j.st} onClose={() => setOpenId(null)} />}
           <h2 style={h2}>
-            申込者一覧<span style={{ fontSize: "14px", fontWeight: 500, color: "#4A5463" }}>（要対応・待ちの方が上に並びます。名前を押すと詳細とメモ）</span>
+            申込者一覧<span style={{ fontSize: "14px", fontWeight: 500, color: "#4A5463" }}>（要対応・待ちの方が上に並びます。名前を押すと、その下に詳細とメモが開きます）</span>
           </h2>
           {n === 0 ? (
             <p style={{ margin: 0, fontSize: "16px" }}>まだ申し込みはありません。</p>
@@ -188,7 +186,8 @@ export default function Board({ terms }: { terms: TermView[] }) {
                     const td = { padding: "10px 6px", background: j.k === "ng" ? "#FBEAE8" : "#FFFFFF", borderBottom: i === rows.length - 1 ? "none" : "1px solid #C9D1DC", whiteSpace: "nowrap" } as const;
                     const ok = (v: boolean) => (v ? btn("#DDF0E3", "#DDF0E3", "#14532D") : btn("#DDAE35", "#FFFFFF", "#7A3E00"));
                     return (
-                      <tr key={p.id}>
+                      <Fragment key={p.id}>
+                      <tr>
                         <td style={td}><span style={{ ...chip(C[j.k][0], C[j.k][1]), padding: "3px 10px" }}>{j.st}</span></td>
                         <th scope="row" style={{ ...td, fontWeight: 700, whiteSpace: "normal" }}>
                           <button type="button" aria-expanded={openId === p.id} onClick={() => setOpenId(openId === p.id ? null : p.id)}
@@ -223,6 +222,16 @@ export default function Board({ terms }: { terms: TermView[] }) {
                           </button>
                         </td>
                       </tr>
+                      {openId === p.id && (
+                        <tr>
+                          <td colSpan={5} style={{ padding: "4px 0 14px", borderBottom: i === rows.length - 1 ? "none" : "1px solid #C9D1DC" }}>
+                            <div style={{ position: "sticky", left: 0, maxWidth: "calc(100vw - 88px)" }}>
+                              <Detail p={p} st={j.st} onClose={() => setOpenId(null)} />
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                      </Fragment>
                     );
                   })}
                 </tbody>
