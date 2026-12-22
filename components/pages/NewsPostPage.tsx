@@ -61,6 +61,8 @@ export default function NewsPostPage({ post }: { post: NewsPost }) {
             {post.body.map((t, i) =>
               typeof t === "string" ? (
                 <p key={i} style={{ margin: "0", fontSize: "17px", lineHeight: "2", whiteSpace: "pre-line" }}>{t}</p>
+              ) : "video" in t ? (
+                <video key={i} src={t.video} poster={t.poster} controls playsInline preload="none" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", background: "#000", borderRadius: "6px" }} />
               ) : (
                 <img key={i} src={t.image} alt={t.alt} loading="lazy" style={{ display: "block", width: "100%", maxWidth: "600px", height: "auto", margin: "0 auto", borderRadius: "6px" }} />
               ),
