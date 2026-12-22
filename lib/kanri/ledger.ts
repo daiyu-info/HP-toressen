@@ -13,7 +13,11 @@ export const CAPACITY = 10;
 /** Web で申し込んだ方の申込書の情報（管理画面で申込書の PDF・写真を開くため） */
 export type AppInfo = { course: string; mail: string; photo: number; license: number[] };
 
-export type Person = { id: number; name: string; tel: string; via: "phone" | "web"; form: boolean; paid: boolean; memo: string; app: AppInfo | null };
+export type Person = {
+  id: number; name: string; tel: string; via: "phone" | "web"; form: boolean; paid: boolean; memo: string; app: AppInfo | null;
+  isNew: boolean; // Web で申し込みがあり、事務所の方がまだ見ていない
+  received: string; // 受け付けた日時（例：12月22日 10:15）
+};
 
 export type TermView = {
   key: string; // 例: tama|2027-01-19
@@ -42,7 +46,7 @@ export function isTerm(course: string, start: string) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const person = (r: any): Person => ({
-  id: Number(r.id), name: r.name, tel: r.tel, via: r.via, form: r.form, paid: r.paid, memo: r.memo,
+  id: Number(r.id), name: r.name, tel: r.tel, via: r.via, form: r.form, paid: r.paid, memo: r.memo, isNew: !r.seen, received: r.received,
   app: r.app_course
     ? {
         course: r.app_course,
@@ -57,7 +61,8 @@ export async function getBoard(today: Date): Promise<TermView[]> {
   await ensureSchema();
   const list = terms(today);
   const { rows } = await db().query(
-    `select b.id, b.course, to_char(b.start, 'YYYY-MM-DD') as start, b.name, b.tel, b.via, b.form, b.paid, b.memo,
+    `select b.id, b.course, to_char(b.start, 'YYYY-MM-DD') as start, b.name, b.tel, b.via, b.form, b.paid, b.memo, b.seen,
+            to_char(b.created_at at time zone 'Asia/Tokyo', 'FMMM"月"FMDD"日" HH24:MI') as received,
             to_char(b.cancelled_at at time zone 'Asia/Tokyo', 'FMMM"月"FMDD"日" HH24:MI') as at,
             a.course as app_course, a.data->>'mail' as app_mail,
             (select coalesce(json_agg(json_build_object('id', f.id, 'kind', f.kind) order by f.id), '[]') from booking_files f where f.booking_id = b.id) as files
@@ -84,8 +89,8 @@ export async function addBooking(course: string, start: string, name: string, te
   await ensureSchema();
   for (let i = 0; i < 5; i++) {
     const { rows } = await db().query(
-      `insert into bookings (course, start, seat, name, tel, via, form)
-       select $1, $2::date, s, $3, $4, $5, $5 = 'web'
+      `insert into bookings (course, start, seat, name, tel, via, form, seen)
+       select $1, $2::date, s, $3, $4, $5, $5 = 'web', $5 <> 'web'
          from generate_series(1, ${CAPACITY}) as s
         where s not in (select seat from bookings where course = $1 and start = $2::date and cancelled_at is null)
         order by s limit 1
@@ -104,6 +109,12 @@ export async function addBooking(course: string, start: string, name: string, te
 export async function setFlag(id: number, key: "form" | "paid", value: boolean) {
   await ensureSchema();
   await db().query(`update bookings set ${key === "form" ? "form" : "paid"} = $2 where id = $1 and cancelled_at is null`, [id, value]);
+}
+
+/** Web 申し込みを「見た」にする（台帳のいちばん上のお知らせから消える） */
+export async function markSeen(ids: number[]) {
+  await ensureSchema();
+  await db().query(`update bookings set seen = true where id = any($1::bigint[])`, [ids]);
 }
 
 export async function setMemo(id: number, memo: string) {

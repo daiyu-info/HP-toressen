@@ -1,8 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import type { Person, TermView } from "@/lib/kanri/ledger";
-import { cancel, hold, restore, saveMemo, toggle, type Result } from "./actions";
+import { cancel, hold, restore, saveMemo, seen, toggle, type Result } from "./actions";
 
 const CAP = 10;
 const C = { ok: ["#DDF0E3", "#14532D"], wait: ["#FDE9C4", "#7A3E00"], ng: ["#A3281E", "#FFFFFF"] } as const;
@@ -39,6 +40,28 @@ export default function Board({ terms }: { terms: TermView[] }) {
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [undo, setUndo] = useState<{ id: number; name: string } | null>(null);
   const [busy, start] = useTransition();
+  const router = useRouter();
+
+  // 新しい Web 申し込み（まだ見ていないもの）。台帳のいちばん上にお知らせを出す
+  const fresh = terms.flatMap((x) => x.people.filter((p) => p.isNew).map((p) => ({ p, x })));
+
+  // 開いたままでも新しい申し込みに気づけるよう、1分ごとに台帳を読み直す。タブの題名にも件数を出す
+  useEffect(() => {
+    const id = setInterval(() => { if (document.visibilityState === "visible") router.refresh(); }, 60_000);
+    return () => clearInterval(id);
+  }, [router]);
+  useEffect(() => {
+    const set = () => { document.title = (fresh.length ? `（新着${fresh.length}件）` : "") + document.title.replace(/^（新着\d+件）/, ""); };
+    set();
+    const id = setTimeout(set, 500); // 読み込み直後に題名が入れ直されることがあるので、少しあとにもう一度
+    return () => clearTimeout(id);
+  }, [fresh.length]);
+
+  const markSeen = (ids: number[]) => { if (ids.length) start(async () => { try { await seen(ids); } catch {} }); };
+  const openPerson = (key: string, p: Person) => {
+    setCur(key); setMsg(null); setConfirmId(null); setUndo(null); setOpenId(p.id);
+    if (p.isNew) markSeen([p.id]);
+  };
 
   if (!terms.length) {
     return (
@@ -68,12 +91,36 @@ export default function Board({ terms }: { terms: TermView[] }) {
 
   return (
     <main style={{ maxWidth: "1160px", margin: "0 auto", padding: "28px 20px 48px", boxSizing: "border-box", display: "flex", flexWrap: "wrap", gap: "24px", alignItems: "flex-start" }}>
+      {fresh.length > 0 && (
+        <div role="status" style={{ flex: "1 1 100%", minWidth: 0, background: "#FFF3CF", border: "3px solid #DDAE35", borderRadius: "8px", padding: "16px 20px", display: "flex", flexDirection: "column", gap: "10px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
+            <p style={{ margin: 0, fontSize: "18px", fontWeight: 900, color: "#14407C" }}>
+              <span style={{ ...chip("#14407C", "#FFFFFF"), marginRight: "10px", fontSize: "15px" }}>新着</span>
+              Webで新しい申し込みが {fresh.length}件 あります
+            </p>
+            <button type="button" disabled={busy} onClick={() => markSeen(fresh.map((f) => f.p.id))} style={btn("#14407C", "#FFFFFF", "#14407C")}>すべて確認済みにする</button>
+          </div>
+          <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
+            {fresh.map(({ p, x }) => (
+              <li key={p.id} style={{ display: "flex", flexWrap: "wrap", gap: "6px 14px", alignItems: "center", background: "#FFFFFF", borderRadius: "6px", padding: "8px 12px" }}>
+                <span style={{ fontSize: "16px", marginRight: "auto", minWidth: 0 }}>
+                  <strong>{p.name}</strong> 様　{x.course}　{x.date}
+                  <span style={{ fontSize: "13px", color: "#4A5463" }}>　{p.received} 受付</span>
+                </span>
+                <button type="button" onClick={() => openPerson(x.key, p)} style={btn("#DDAE35", "#DDAE35", "#14407C")}>内容を見る</button>
+              </li>
+            ))}
+          </ul>
+          <p style={{ margin: 0, fontSize: "14px", color: "#4A5463" }}>「内容を見る」を押すと、その日程の一覧でその方の詳細（申込書の PDF・写真）が開き、このお知らせから消えます。</p>
+        </div>
+      )}
       <nav aria-label="日程" style={{ flex: "1 1 320px", maxWidth: "380px", minWidth: 0, display: "flex", flexDirection: "column", gap: "10px" }}>
         <h2 style={{ ...h2, marginBottom: "4px" }}>日程</h2>
         {terms.map((x) => {
           const on = x.key === t.key, c = seat(x.people.length);
           const js = x.people.map((p) => judge(p, x.past).k);
           const ng = js.filter((k) => k === "ng").length, wait = js.filter((k) => k === "wait").length;
+          const nw = x.people.filter((p) => p.isNew).length;
           const todo = ng ? (["要対応 " + ng + "人", C.ng] as const) : wait ? (["待ち " + wait + "人", C.wait] as const) : x.people.length ? (["すべて完了", C.ok] as const) : null;
           return (
             <button key={x.key} type="button" aria-pressed={on} onClick={() => { setCur(x.key); setMsg(null); setOpenId(null); setConfirmId(null); setUndo(null); }}
@@ -82,6 +129,7 @@ export default function Board({ terms }: { terms: TermView[] }) {
               <span style={{ fontSize: "16px", fontWeight: 700, lineHeight: 1.5 }}>{x.date}</span>
               <span style={{ display: "flex", gap: "8px", alignItems: "center", flexWrap: "wrap" }}>
                 <span style={{ fontSize: "15px", marginRight: "auto" }}>申込 {x.people.length}人／{CAP}人</span>
+                {nw > 0 && <span style={chip(on ? "#DDAE35" : "#14407C", on ? "#14407C" : "#FFFFFF")}>新着 {nw}</span>}
                 <span style={chip(c[1], c[2])}>{c[0]}</span>
                 {todo && <span style={chip(todo[1][0], todo[1][1])}>{todo[0]}</span>}
               </span>
@@ -203,7 +251,8 @@ export default function Board({ terms }: { terms: TermView[] }) {
                       <tr>
                         <td style={td}><span style={{ ...chip(C[j.k][0], C[j.k][1]), padding: "3px 10px" }}>{j.st}</span></td>
                         <th scope="row" style={{ ...td, fontWeight: 700, whiteSpace: "normal" }}>
-                          <button type="button" aria-expanded={openId === p.id} onClick={() => setOpenId(openId === p.id ? null : p.id)}
+                          {p.isNew && <span style={{ ...chip("#14407C", "#FFFFFF"), marginRight: "8px", fontSize: "13px" }}>新着</span>}
+                          <button type="button" aria-expanded={openId === p.id} onClick={() => { if (openId === p.id) setOpenId(null); else openPerson(t.key, p); }}
                             style={{ font: "inherit", cursor: "pointer", background: "none", border: "none", padding: "4px 0", minHeight: "44px", textAlign: "left", color: "#14407C", fontSize: "16px", fontWeight: 700, textDecoration: "underline" }}>
                             {p.name}
                           </button>

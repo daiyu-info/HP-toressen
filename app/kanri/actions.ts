@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPassword, endSession, loggedIn, startSession } from "@/lib/kanri/auth";
-import { addBooking, cancelBooking, isTerm, restoreBooking, setFlag, setMemo } from "@/lib/kanri/ledger";
+import { addBooking, cancelBooking, isTerm, markSeen, restoreBooking, setFlag, setMemo } from "@/lib/kanri/ledger";
 
 export async function login(_: string, form: FormData): Promise<string> {
   const pw = String(form.get("pw") || "");
@@ -46,6 +46,14 @@ export async function hold(key: string, name: string, tel: string): Promise<Resu
 export async function toggle(id: number, key: "form" | "paid", value: boolean) {
   await guard();
   await setFlag(Number(id), key === "form" ? "form" : "paid", !!value);
+  revalidatePath("/kanri");
+}
+
+/** Web 申し込みのお知らせを「確認しました」にする */
+export async function seen(ids: number[]) {
+  await guard();
+  const list = (Array.isArray(ids) ? ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200);
+  if (list.length) await markSeen(list);
   revalidatePath("/kanri");
 }
 
