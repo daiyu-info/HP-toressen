@@ -10,7 +10,7 @@
 - Next.js（App Router）+ TypeScript。`npm run dev` で確認、`npm run build` が通ることを確かめてから PR を出す。
 - ページの見た目は `components/pages/`、動き（状態・入力チェック）は `lib/` に分けている。
 - 講習日程は `data/schedule.ts` に入れる（表示ルールは `lib/schedule.ts`）。「日程未定にして」と言われたら、日程を消すか `FORCE_MITEI = true` にする。
-- 予約台帳（管理画面）は `/kanri`（`app/kanri/`・`lib/kanri/`）。設定は Vercel の `DATABASE_URL`（Neon）と `ADMIN_PASSWORD`。メール（1・3）より先に 4 を進めている（済み：ログイン、台帳の画面、Web の空き状況を台帳から出す、Web 申し込みを台帳に保存し管理画面で PDF・写真を見る、いたずら対策〈`lib/antispam.ts`〉、個人情報保護方針のページ〈`/privacy`、公開前の下書き〉）。個人情報保護方針は `data/privacy.ts` の【 】を決めて `PRIVACY_READY = true` にすると公開され、フッターのリンクと申し込み・お問い合わせの同意欄も出る（それまでは `/privacy?preview=1` でだけ見られる）。Web 申し込みを本当に受け付けるのは `data/yoyaku.ts` の `ACCEPT_WEB = true` で、`PRIVACY_READY` も true のときだけ。確認メールを送れるようになったら `MAIL_READY = true`。台帳に出す日程は `data/schedule.ts` のうち最終日を過ぎていないものすべて。
+- 予約台帳（管理画面）は `/kanri`（`app/kanri/`・`lib/kanri/`）。設定は Vercel の `DATABASE_URL`（Neon）と `ADMIN_PASSWORD`。メール（1・3）より先に 4 を進めている（済み：ログイン、台帳の画面、Web の空き状況を台帳から出す、Web 申し込みを台帳に保存し管理画面で PDF・写真を見る、いたずら対策〈`lib/antispam.ts`〉、個人情報保護方針のページ〈`/privacy`、公開前の下書き〉）。個人情報保護方針は `data/privacy.ts` の制定日を公開する日にして `PRIVACY_READY = true` にすると公開され、フッターのリンクと申し込み・お問い合わせの同意欄も出る（それまでは `/privacy?preview=1` でだけ見られる）。Web 申し込みを本当に受け付けるのは `data/yoyaku.ts` の `ACCEPT_WEB = true` で、`PRIVACY_READY` も true のときだけ。確認メールを送れるようになったら `MAIL_READY = true`。台帳に出す日程は `data/schedule.ts` のうち最終日を過ぎていないものすべて。
 - ブログの記事は `data/news.ts` に入れる（一覧 `/blog`、記事 `/blog/◯◯`、トップの「お知らせ・講習のようす」に新しい順に6件。メニューの「ブログ」はトップのその場所へ移る）。今の6件は旧サイトから題名・日付・写真だけ移したもので、本文は入れない（本文のない記事は記事ページを作らず、カードだけ出す）。先々は広報の方が microCMS などから書けるようにする予定。
 
 ## 保留中の作業（後日進める。始めるときは、まずここにある「お聞きすること」を確認する）
