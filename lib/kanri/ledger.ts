@@ -117,6 +117,12 @@ export async function markSeen(ids: number[]) {
   await db().query(`update bookings set seen = true where id = any($1::bigint[])`, [ids]);
 }
 
+/** お名前・電話番号を直す（電話で聞き間違えたときなど）。状況・メモ・席はそのまま */
+export async function setContact(id: number, name: string, tel: string) {
+  await ensureSchema();
+  await db().query(`update bookings set name = $2, tel = $3 where id = $1`, [id, name, tel]);
+}
+
 export async function setMemo(id: number, memo: string) {
   await ensureSchema();
   await db().query(`update bookings set memo = $2 where id = $1`, [id, memo]);

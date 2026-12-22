@@ -3,7 +3,7 @@
 import { Fragment, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Person, TermView } from "@/lib/kanri/ledger";
-import { cancel, hold, restore, saveMemo, seen, toggle, type Result } from "./actions";
+import { cancel, hold, restore, saveContact, saveMemo, seen, toggle, type Result } from "./actions";
 
 const CAP = 10;
 const C = { ok: ["#DDF0E3", "#14532D"], wait: ["#FDE9C4", "#7A3E00"], ng: ["#A3281E", "#FFFFFF"] } as const;
@@ -365,6 +365,25 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
   };
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
+  // お名前・電話番号を直す
+  const [editing, setEditing] = useState(false);
+  const [eName, setEName] = useState(p.name);
+  const [eTel, setETel] = useState(p.tel);
+  const [eMsg, setEMsg] = useState<Result | null>(null);
+  const [eBusy, setEBusy] = useState(false);
+  const startEdit = () => { setEName(p.name); setETel(p.tel); setEMsg(null); setEditing(true); };
+  const submitEdit = async () => {
+    setEBusy(true);
+    try {
+      const r = await saveContact(p.id, eName, eTel);
+      setEMsg(r);
+      if (r.ok) setEditing(false);
+    } catch {
+      setEMsg({ ok: false, msg: "保存できませんでした。通信の状態を確かめて、もう一度押してください。" });
+    }
+    setEBusy(false);
+  };
+
   const files = p.app ? "下のボタンから開けます" : p.form ? "郵送で受け取り済み（原本は事務所）" : "まだ届いていません";
   const link = (href: string, label: string) => (
     <a key={href} href={href} target="_blank" rel="noopener" style={{ ...btn("#14407C", "#FFFFFF", "#14407C"), display: "inline-flex", alignItems: "center", textDecoration: "none" }}>{label}</a>
@@ -374,8 +393,32 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
     <div style={{ border: "2px solid #14407C", borderRadius: "8px", padding: "18px 20px", display: "flex", flexDirection: "column", gap: "12px", background: "#F7F9FC" }}>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
         <h3 style={{ margin: 0, fontSize: "20px", fontWeight: 900, color: "#14407C" }}>{p.name} 様</h3>
-        <button type="button" onClick={() => { save(memo); onClose(); }} style={btn("#14407C", "#FFFFFF", "#14407C")}>閉じる</button>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+          {!editing && <button type="button" onClick={startEdit} style={btn("#14407C", "#FFFFFF", "#14407C")}>お名前・電話番号を直す</button>}
+          <button type="button" onClick={() => { save(memo); onClose(); }} style={btn("#14407C", "#FFFFFF", "#14407C")}>閉じる</button>
+        </div>
       </div>
+      {editing && (
+        <form
+          onSubmit={(e) => { e.preventDefault(); submitEdit(); }}
+          style={{ display: "flex", flexWrap: "wrap", gap: "10px 14px", alignItems: "flex-end", background: "#FFFFFF", border: "1px solid #C9D1DC", borderRadius: "6px", padding: "12px 14px" }}
+        >
+          <div style={{ flex: "1 1 180px", display: "flex", flexDirection: "column", gap: "6px" }}>
+            <label htmlFor={`e_name_${p.id}`} style={{ fontSize: "15px", fontWeight: 700 }}>お名前</label>
+            <input id={`e_name_${p.id}`} type="text" value={eName} onChange={(e) => { setEName(e.target.value); setEMsg(null); }} style={{ ...input, width: "100%" }} />
+          </div>
+          <div style={{ flex: "1 1 180px", display: "flex", flexDirection: "column", gap: "6px" }}>
+            <label htmlFor={`e_tel_${p.id}`} style={{ fontSize: "15px", fontWeight: 700 }}>電話番号</label>
+            <input id={`e_tel_${p.id}`} type="tel" value={eTel} onChange={(e) => { setETel(e.target.value); setEMsg(null); }} style={{ ...input, width: "100%" }} />
+          </div>
+          <div style={{ display: "flex", gap: "8px" }}>
+            <button type="submit" disabled={eBusy} style={{ ...btn("#DDAE35", "#DDAE35", "#14407C"), minHeight: "48px" }}>{eBusy ? "保存しています…" : "保存"}</button>
+            <button type="button" onClick={() => { setEditing(false); setEMsg(null); }} style={{ ...btn("#7C8AA0", "#FFFFFF", "#1B2430"), minHeight: "48px" }}>やめる</button>
+          </div>
+          {p.app && <p style={{ margin: 0, flex: "1 1 100%", fontSize: "13px", color: "#4A5463" }}>※ 申込書の PDF は、申し込んだときの内容のまま作られます（ここで直しても PDF の名前は変わりません）。</p>}
+        </form>
+      )}
+      {eMsg && <p role="status" style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: eMsg.ok ? "#14532D" : "#A3281E" }}>{eMsg.msg}</p>}
       <dl style={{ margin: 0, display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px 20px", fontSize: "15px" }}>
         <div><dt style={dt}>電話番号</dt><dd style={dd}>{p.tel}</dd></div>
         <div><dt style={dt}>受付</dt><dd style={dd}>{via(p)}</dd></div>

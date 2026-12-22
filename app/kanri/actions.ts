@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkPassword, endSession, loggedIn, startSession } from "@/lib/kanri/auth";
-import { addBooking, cancelBooking, isTerm, markSeen, restoreBooking, setFlag, setMemo } from "@/lib/kanri/ledger";
+import { addBooking, cancelBooking, isTerm, markSeen, restoreBooking, setContact, setFlag, setMemo } from "@/lib/kanri/ledger";
 
 export async function login(_: string, form: FormData): Promise<string> {
   const pw = String(form.get("pw") || "");
@@ -55,6 +55,16 @@ export async function seen(ids: number[]) {
   const list = (Array.isArray(ids) ? ids : []).map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 200);
   if (list.length) await markSeen(list);
   revalidatePath("/kanri");
+}
+
+/** お名前・電話番号を直す */
+export async function saveContact(id: number, name: string, tel: string): Promise<Result> {
+  await guard();
+  const nm = clip(name, 60), tl = clip(tel, 30);
+  if (!nm || !tl) return { ok: false, msg: "お名前と電話番号を入れてください。" };
+  await setContact(Number(id), nm, tl);
+  revalidatePath("/kanri");
+  return { ok: true, msg: "直しました。" };
 }
 
 export async function saveMemo(id: number, memo: string) {
