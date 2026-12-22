@@ -484,15 +484,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
                 <summary style={{ cursor: "pointer", padding: "18px 4px", fontSize: "17px", lineHeight: "1.6", fontWeight: "700", color: "#14407C" }}>修了試験に合格できなかった場合はどうなりますか？</summary>
                 <p style={{ margin: "0", padding: "0 4px 20px 32px", fontSize: "16px", lineHeight: "1.9" }}>
-                  ご希望の方は、1回だけ、補講（1時間以上）を受けたあとにもう一度試験（追試）を受けられます。対象は次の方です。
-                  <br />
-                  ・学科が不合格で、全科目の合計点が40％以上の方
-                  <br />
-                  ・学科は合格し、実技が不合格の方
-                  <br />
-                  学科は、補講のかわりに、2か月以内の講習で同じ科目を受け直していただく場合があります（当センターが決めます）。
-                  <br />
-                  玉掛け・小型移動式クレーンとも同じです。
+                  条件を満たす方は、ご希望により1回だけ、補講を受けたあとにもう一度試験（追試）を受けられます。くわしくはお問い合わせください。
                 </p>
               </details>
               <details style={{ borderTop: "1px solid #C9D1DC" }}>
