@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PRIVACY_READY } from "@/data/privacy";
+import { PRIVACY_FOOTER, PRIVACY_READY } from "@/data/privacy";
 
 /** 全ページのいちばん下（フッター） */
 export default function SiteFooter() {
@@ -13,7 +13,7 @@ export default function SiteFooter() {
           <br />
           TEL{" "}
           <a href="tel:0722926149" style={{ color: "#FFFFFF", fontWeight: "700" }}>072-292-6149</a>
-          {PRIVACY_READY && (
+          {PRIVACY_READY && PRIVACY_FOOTER && (
             <>
               <br />
               <Link href="/privacy" style={{ color: "#FFFFFF" }}>個人情報保護方針</Link>
