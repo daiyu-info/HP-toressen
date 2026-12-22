@@ -60,6 +60,7 @@ export const SCHEDULE: ScheduleEntry[] = [
 | `/joseikin` | 助成金について | `JoseikinPage.tsx` | － |
 | `/toiawase` | お問い合わせ | `ToiawasePage.tsx` | `lib/toiawase.ts` |
 | `/yoyaku` | Web申し込み（日程選択 → 入力 → 受付・振込案内） | `YoyakuPage.tsx` | `lib/yoyaku.ts`, `lib/fillForm.ts` |
+| `/kanri` | 予約台帳（事務所の方専用・ログインが必要。検索には出さない） | `app/kanri/` | `lib/kanri/` |
 
 確認用のアドレス：
 
@@ -69,6 +70,17 @@ export const SCHEDULE: ScheduleEntry[] = [
 - `/yoyaku?start=2`・`3`・`4`：Web申し込みを途中の画面から（4 は小型移動式クレーン16Hの受付画面）
 
 ※ 予約とお問い合わせはまだ見本です。入力した内容はどこにも送られません。
+
+## 予約台帳（管理画面）の設定
+
+Vercel の設定画面（Settings → Environment Variables）に入れます。値はチャットやファイルに書かないでください。
+
+| 名前 | 内容 |
+|---|---|
+| `DATABASE_URL` | 予約台帳のデータベース。Vercel の Storage から Neon をつなぐと自動で入る |
+| `ADMIN_PASSWORD` | 管理画面のパスワード。変えると、ログインしている人はすべてログアウトになる |
+
+手元で試すときは、`DATABASE_URL=postgres://… ADMIN_PASSWORD=… npm run dev` のように付けて動かします。
 
 ## これまでの経緯
 
