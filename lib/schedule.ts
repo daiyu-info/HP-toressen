@@ -30,7 +30,7 @@ const SAMPLE: ScheduleEntry[] = [
 const WEEK = "日月火水木金土";
 
 /** "2027-01-19" → UTC の 0時（日付だけを比べるため） */
-function day(s: string) {
+export function day(s: string) {
   const [y, m, d] = s.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d));
 }
@@ -42,7 +42,7 @@ export function todayJST(override?: string) {
   return new Date(Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate()));
 }
 
-function addDays(d: Date, n: number) {
+export function addDays(d: Date, n: number) {
   return new Date(d.getTime() + n * 86400000);
 }
 
@@ -62,7 +62,7 @@ export function wareki(d: Date) {
 }
 
 /** 終了日は、開始日と同じ年・月なら省いて書く（21日（木）／2月1日（月）） */
-function shortEnd(s: Date, e: Date) {
+export function shortEnd(s: Date, e: Date) {
   if (s.getUTCFullYear() !== e.getUTCFullYear()) return wareki(e);
   if (s.getUTCMonth() !== e.getUTCMonth()) return `${e.getUTCMonth() + 1}月${e.getUTCDate()}日${wd(e)}`;
   return `${e.getUTCDate()}日${wd(e)}`;

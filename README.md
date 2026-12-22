@@ -80,6 +80,8 @@ Vercel の設定画面（Settings → Environment Variables）に入れます。
 | `DATABASE_URL` | 予約台帳のデータベース。Vercel の Storage から Neon をつなぐと自動で入る |
 | `ADMIN_PASSWORD` | 管理画面のパスワード。変えると、ログインしている人はすべてログアウトになる |
 
+台帳には `data/schedule.ts` の日程のうち、最終日を過ぎていないものがすべて出ます（Web の3か月の制限とは別）。定員は10人で、席に1〜10の番号を振ってデータベースで重ならないようにしているため、同時に押さえても超えません。`/kanri?today=2027-01-14` で、その日に開いたときの締切の判定を確認できます。
+
 手元で試すときは、`DATABASE_URL=postgres://… ADMIN_PASSWORD=… npm run dev` のように付けて動かします。
 
 ## これまでの経緯

@@ -31,3 +31,35 @@ export async function dbStatus(): Promise<"ok" | "none" | "error"> {
     return "error";
   }
 }
+
+let ready: Promise<void> | null = null;
+
+/** 台帳の表がなければ作る（最初に使ったときに1回だけ） */
+export function ensureSchema() {
+  if (!ready) {
+    ready = db()
+      .query(`
+        create table if not exists bookings (
+          id bigserial primary key,
+          course text not null,
+          start date not null,
+          seat smallint not null check (seat between 1 and 10),
+          name text not null,
+          tel text not null default '',
+          via text not null default 'phone',
+          form boolean not null default false,
+          paid boolean not null default false,
+          memo text not null default '',
+          created_at timestamptz not null default now(),
+          cancelled_at timestamptz
+        );
+        create unique index if not exists bookings_seat on bookings (course, start, seat) where cancelled_at is null;
+      `)
+      .then(() => undefined)
+      .catch((e) => {
+        ready = null;
+        throw e;
+      });
+  }
+  return ready;
+}

@@ -1,30 +1,49 @@
 import { redirect } from "next/navigation";
 import { loggedIn } from "@/lib/kanri/auth";
 import { dbStatus } from "@/lib/kanri/db";
+import { getBoard } from "@/lib/kanri/ledger";
+import { todayJST, wareki } from "@/lib/schedule";
 import { logout } from "./actions";
+import Board from "./Board";
+import Header from "./Header";
 
 export const dynamic = "force-dynamic";
 
 const DB_TEXT = {
-  ok: ["#DDF0E3", "#14532D", "データベースにつながっています。"],
-  none: ["#FDE9C4", "#7A3E00", "データベースがまだつながっていません。Vercel の画面からデータベースをつないでください。"],
-  error: ["#FDE2E0", "#B42318", "データベースにつながりません。Vercel の設定を確かめてください。"],
+  none: "データベースがまだつながっていません。Vercel の画面からデータベースをつないでください。",
+  error: "データベースにつながりません。しばらくたってから読み込み直すか、Vercel の設定を確かめてください。",
 } as const;
 
-/** 予約台帳のトップ（いまはログインとデータベースの接続の確認だけ。台帳は次の段階で作る） */
-export default async function Page() {
+type Props = { searchParams: Promise<{ today?: string }> };
+
+/** 予約台帳（?today=2027-01-14 で、その日に開いたときの締切の判定を確認できる） */
+export default async function Page({ searchParams }: Props) {
   if (!(await loggedIn())) redirect("/kanri/login");
-  const [bg, fg, text] = DB_TEXT[await dbStatus()];
+  const today = todayJST((await searchParams).today);
+  const right = (
+    <div style={{ display: "flex", gap: "20px", alignItems: "center", flexWrap: "wrap" }}>
+      <span style={{ fontSize: "15px" }}>今日：{wareki(today)}</span>
+      <form action={logout}>
+        <button type="submit" style={{ font: "inherit", cursor: "pointer", background: "none", border: "none", padding: 0, color: "#FFFFFF", fontSize: "15px", fontWeight: 700, minHeight: "44px", textDecoration: "underline" }}>ログアウト</button>
+      </form>
+    </div>
+  );
+  const st = await dbStatus();
+  if (st !== "ok") {
+    return (
+      <>
+        <Header right={right} />
+        <main style={{ maxWidth: "1160px", margin: "0 auto", padding: "28px 20px" }}>
+          <p role="alert" style={{ margin: 0, padding: "16px 20px", borderRadius: "8px", background: st === "none" ? "#FDE9C4" : "#FDE2E0", color: st === "none" ? "#7A3E00" : "#B42318", fontSize: "16px", fontWeight: 700 }}>{DB_TEXT[st]}</p>
+        </main>
+      </>
+    );
+  }
+  const terms = await getBoard(today);
   return (
-    <main style={{ maxWidth: "1100px", margin: "0 auto", padding: "32px 20px", display: "flex", flexDirection: "column", gap: "20px" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
-        <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 900, color: "#14407C" }}>予約台帳</h1>
-        <form action={logout}>
-          <button type="submit" style={{ font: "inherit", minHeight: "44px", padding: "0 18px", border: "1px solid #14407C", borderRadius: "4px", background: "#FFFFFF", color: "#14407C", fontSize: "15px", fontWeight: 700, cursor: "pointer" }}>ログアウト</button>
-        </form>
-      </div>
-      <p style={{ margin: 0, padding: "16px 20px", borderRadius: "8px", background: bg, color: fg, fontSize: "16px", fontWeight: 700 }}>{text}</p>
-      <p style={{ margin: 0, fontSize: "16px", lineHeight: 1.8 }}>台帳の画面は準備中です。</p>
-    </main>
+    <>
+      <Header right={right} />
+      <Board terms={terms} />
+    </>
   );
 }

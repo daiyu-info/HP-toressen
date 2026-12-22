@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { hasPassword, loggedIn } from "@/lib/kanri/auth";
+import Header from "../Header";
 import LoginForm from "./LoginForm";
 
 export const dynamic = "force-dynamic";
@@ -7,6 +8,8 @@ export const dynamic = "force-dynamic";
 export default async function Page() {
   if (await loggedIn()) redirect("/kanri");
   return (
+    <>
+    <Header />
     <main style={{ maxWidth: "420px", margin: "0 auto", padding: "32px 20px", display: "flex", flexDirection: "column", gap: "20px" }}>
       <h1 style={{ margin: 0, fontSize: "24px", fontWeight: 900, color: "#14407C" }}>ログイン</h1>
       {hasPassword() ? (
@@ -21,5 +24,6 @@ export default async function Page() {
         </p>
       )}
     </main>
+    </>
   );
 }
