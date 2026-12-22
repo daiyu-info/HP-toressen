@@ -10,7 +10,10 @@ import { db, ensureSchema } from "./db";
 
 export const CAPACITY = 10;
 
-export type Person = { id: number; name: string; tel: string; via: "phone" | "web"; form: boolean; paid: boolean; memo: string };
+/** Web で申し込んだ方の申込書の情報（管理画面で申込書の PDF・写真を開くため） */
+export type AppInfo = { course: string; mail: string; photo: number; license: number[] };
+
+export type Person = { id: number; name: string; tel: string; via: "phone" | "web"; form: boolean; paid: boolean; memo: string; app: AppInfo | null };
 
 export type TermView = {
   key: string; // 例: tama|2027-01-19
@@ -38,15 +41,28 @@ export function isTerm(course: string, start: string) {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const person = (r: any): Person => ({ id: Number(r.id), name: r.name, tel: r.tel, via: r.via, form: r.form, paid: r.paid, memo: r.memo });
+const person = (r: any): Person => ({
+  id: Number(r.id), name: r.name, tel: r.tel, via: r.via, form: r.form, paid: r.paid, memo: r.memo,
+  app: r.app_course
+    ? {
+        course: r.app_course,
+        mail: r.app_mail || "",
+        photo: Number((r.files as any[]).find((f) => f.kind === "photo")?.id ?? 0),
+        license: (r.files as any[]).filter((f) => f.kind === "license").map((f) => Number(f.id)),
+      }
+    : null,
+});
 
 export async function getBoard(today: Date): Promise<TermView[]> {
   await ensureSchema();
   const list = terms(today);
   const { rows } = await db().query(
-    `select id, course, to_char(start, 'YYYY-MM-DD') as start, name, tel, via, form, paid, memo,
-            to_char(cancelled_at at time zone 'Asia/Tokyo', 'FMMM"月"FMDD"日" HH24:MI') as at
-       from bookings order by created_at, id`,
+    `select b.id, b.course, to_char(b.start, 'YYYY-MM-DD') as start, b.name, b.tel, b.via, b.form, b.paid, b.memo,
+            to_char(b.cancelled_at at time zone 'Asia/Tokyo', 'FMMM"月"FMDD"日" HH24:MI') as at,
+            a.course as app_course, a.data->>'mail' as app_mail,
+            (select coalesce(json_agg(json_build_object('id', f.id, 'kind', f.kind) order by f.id), '[]') from booking_files f where f.booking_id = b.id) as files
+       from bookings b left join applications a on a.booking_id = b.id
+      order by b.created_at, b.id`,
   );
   return list.map((x) => {
     const s = day(x.start), e = day(x.end), due = addDays(s, -7);
@@ -132,4 +148,56 @@ export async function seatCounts(): Promise<Record<string, number>> {
     `select course, to_char(start, 'YYYY-MM-DD') as start, count(*)::int as n from bookings where cancelled_at is null group by 1, 2`,
   );
   return Object.fromEntries(rows.map((r) => [termKey(r.course, r.start), r.n]));
+}
+
+export type Upload = { kind: "photo" | "license"; type: string; data: Buffer };
+
+/**
+ * Web申し込みを台帳に入れる。席を1つ押さえ（満員なら "full"）、入力内容と写真を保存する。
+ * token が同じ申し込みがすでにあれば、二重に入れずにそれを返す（送信ボタンの押し直しなど）。
+ */
+export async function addApplication(a: { token: string; course: string; termCourse: string; start: string; termForm: number[]; data: Record<string, string>; files: Upload[] }) {
+  await ensureSchema();
+  const { rows: dup } = await db().query(`select booking_id from applications where token = $1`, [a.token]);
+  if (dup.length) return { ok: true as const, id: Number(dup[0].booking_id) };
+  const id = await addBooking(a.termCourse, a.start, a.data.name, a.data.tel, "web");
+  if (!id) return { ok: false as const, reason: "full" as const };
+  const c = await db().connect();
+  try {
+    await c.query("begin");
+    await c.query(`insert into applications (booking_id, token, course, data, term_form) values ($1, $2, $3, $4, $5)`, [id, a.token, a.course, JSON.stringify(a.data), JSON.stringify(a.termForm)]);
+    for (const f of a.files) await c.query(`insert into booking_files (booking_id, kind, type, data) values ($1, $2, $3, $4)`, [id, f.kind, f.type, f.data]);
+    await c.query("commit");
+    return { ok: true as const, id };
+  } catch (e) {
+    await c.query("rollback");
+    // 保存できなかったので、押さえた席は消す（キャンセル扱いにせず、記録も残さない）
+    await db().query(`delete from bookings where id = $1`, [id]);
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
+/** 申込書の PDF を作るための内容（Web で申し込んだ方だけ） */
+export async function getApplication(id: number) {
+  await ensureSchema();
+  const { rows } = await db().query(
+    `select a.course, a.data, a.term_form, to_char(a.applied_at at time zone 'Asia/Tokyo', 'YYYY-MM-DD') as applied, to_char(b.start, 'YYYY-MM-DD') as start
+       from applications a join bookings b on b.id = a.booking_id where a.booking_id = $1`,
+    [id],
+  );
+  return rows[0] as { course: string; data: Record<string, string>; term_form: number[]; applied: string; start: string } | undefined;
+}
+
+export async function getFile(fileId: number) {
+  await ensureSchema();
+  const { rows } = await db().query(`select booking_id, kind, type, data from booking_files where id = $1`, [fileId]);
+  return rows[0] as { booking_id: string; kind: string; type: string; data: Buffer } | undefined;
+}
+
+export async function getPhotoOf(id: number) {
+  await ensureSchema();
+  const { rows } = await db().query(`select type, data from booking_files where booking_id = $1 and kind = 'photo' order by id limit 1`, [id]);
+  return rows[0] as { type: string; data: Buffer } | undefined;
 }

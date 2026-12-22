@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { buildForm, type Page } from "./fillForm";
+import { submitYoyaku } from "@/app/yoyaku/actions";
 import { sampleTerm, type Schedule, type Term } from "./schedule";
+import { shrinkImage } from "./shrinkImage";
+import { KEYS, missing } from "./yoyakuCheck";
 
-const KEYS = ["name", "kana", "old", "era", "by", "bm", "bd", "tel", "mail", "zip", "pref", "city", "rest", "corp", "czip", "cpref", "ccity", "crest", "ctel", "cfax", "lic", "lkindS", "lkindL", "lera", "ly", "lm", "ld", "lno", "lorg", "receipt", "receiptName"];
 
 /** 「見本を入力する」ボタンで入れる内容 */
 const SAMPLE = { name: "堺 太郎", kana: "サカイ タロウ", era: "平成", by: "12", bm: "4", bd: "1", tel: "090-0000-0000", mail: "taro@example.com", zip: "590-0000", pref: "大阪府", city: "堺市南区", rest: "見本町1-2-3", corp: "株式会社見本建設", czip: "590-0000", cpref: "大阪府", ccity: "堺市南区", crest: "見本町4-5-6", ctel: "072-000-0000", cfax: "072-000-0001", receipt: "yes", receiptName: "株式会社見本建設", lic: "skill", lkindS: "玉掛け", lera: "令和", ly: "7", lm: "6", ld: "18", lno: "000123", lorg: "堺トレーニングセンター", subsidy: true, agree: true, agree2: true };
@@ -26,8 +28,12 @@ const STATUS_COLOR: Record<string, [string, string]> = {
 type State = Record<string, any>;
 type Ev = ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>;
 
+function newToken() {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
+}
+
 function blank(): State {
-  const o: State = { step: 1, course: "tama", term: null, subsidy: false, agree: false, agree2: false, photo: "", errText: "" };
+  const o: State = { step: 1, course: "tama", term: null, subsidy: false, agree: false, agree2: false, photo: "", license: [], errText: "", sending: false, token: newToken() };
   KEYS.forEach((k) => {
     o[k] = "";
   });
@@ -35,11 +41,12 @@ function blank(): State {
 }
 
 /**
- * Web申し込み（見本）：日程を選ぶ → 内容を入力 → 受付。
+ * Web申し込み：日程を選ぶ → 内容を入力 → 受付。
  * 日程は data/schedule.ts から、いま表示する分だけをサーバーで選んで schedule に入れて渡す。
  * start=2〜4 は確認用に途中の画面から始める（4 は小型移動式クレーン16Hの受付画面）。見本の日程を使う。
+ * live のときは本当に受け付ける（サーバーに送って予約台帳に入れる）。live でないときは見本で、どこにも送らない。
  */
-export function useYoyaku({ start = 1, schedule }: { start?: number; schedule: Schedule }) {
+export function useYoyaku({ start = 1, schedule, live = false, mailReady = false }: { start?: number; schedule: Schedule; live?: boolean; mailReady?: boolean }) {
   const [s, setState] = useState<State>(() => {
     const st = Number(start) || 1;
     const course = st === 4 ? "c16" : "tama";
@@ -63,6 +70,12 @@ export function useYoyaku({ start = 1, schedule }: { start?: number; schedule: S
   const mitei = schedule.mitei[key];
 
   const v: Record<string, any> = {
+    live,
+    sampleMode: !live,
+    // 見本では、メールを送れるようになったときの画面を見せる
+    mailReady: live ? mailReady : true,
+    sending: s.sending,
+    licCount: s.license.length,
     mitei,
     ari: !mitei,
     is1: s.step === 1,
@@ -114,20 +127,27 @@ export function useYoyaku({ start = 1, schedule }: { start?: number; schedule: S
     setPhoto: (e: ChangeEvent<HTMLInputElement>) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      const r = new FileReader();
-      r.onload = () => set({ photo: r.result });
-      r.readAsDataURL(f);
+      shrinkImage(f, 1000).then((photo) => set({ photo }), () => set({ photo: "", errText: "証明写真を読み込めませんでした。別の写真を選んでください。" }));
+    },
+    setLicense: (e: ChangeEvent<HTMLInputElement>) => {
+      const fs = Array.from(e.target.files || []).slice(0, 4);
+      Promise.all(fs.map((f) => shrinkImage(f, 1600))).then((license) => set({ license }), () => set({ license: [], errText: "修了証・免許証の写しを読み込めませんでした。別の写真を選んでください。" }));
     },
     submit: () => {
       const q = s;
-      const need: [string, string][] = [["name", "お名前"], ["kana", "フリガナ"], ["era", "生年月日"], ["by", "生年月日"], ["bm", "生年月日"], ["bd", "生年月日"], ["tel", "電話番号"], ["mail", "メールアドレス"], ["zip", "郵便番号"], ["pref", "都道府県"], ["city", "市区町村"], ["rest", "町名・番地"]];
-      if (c16) need.push(["lic", "資格の種類"], [q.lic === "license" ? "lkindL" : "lkindS", "資格の内容"], ["lera", "修了日・取得日"], ["ly", "修了日・取得日"], ["lm", "修了日・取得日"], ["ld", "修了日・取得日"], ["lno", "修了証番号・免許証番号"], ["lorg", "交付した機関"]);
-      need.push(["receipt", "領収書の発行"]);
-      if (q.receipt === "yes") need.push(["receiptName", "領収書の宛名"]);
-      const miss = [...new Set(need.filter(([k]) => !String(q[k]).trim()).map((x) => x[1]))];
+      if (q.sending) return;
+      const miss = missing(q, q.course);
       if (miss.length) return set({ errText: "まだ入力されていません：" + miss.join("、") });
       if (!q.agree || !q.agree2) return set({ errText: "「確認」の2つのチェックを入れてください。" });
-      set({ step: 3, errText: "" });
+      if (!live) return set({ step: 3, errText: "" });
+      if (!q.photo) return set({ errText: "証明写真を選んでください。" });
+      if (c16 && !q.license.length) return set({ errText: "修了証・免許証の写し（両面）を選んでください。" });
+      set({ sending: true, errText: "" });
+      const fields: Record<string, string> = {};
+      KEYS.forEach((k) => { fields[k] = q[k]; });
+      submitYoyaku({ token: q.token, course: q.course, term: q.term.key, subsidy: q.subsidy, agree: q.agree, agree2: q.agree2, fields, photo: q.photo, license: c16 ? q.license : [] })
+        .then((r) => set(r.ok ? { step: 3, sending: false, errText: "" } : { sending: false, errText: r.msg }))
+        .catch(() => set({ sending: false, errText: "送信できませんでした。通信の状態を確かめて、もう一度「この内容で申し込む」を押してください。" }));
     },
   };
   KEYS.forEach((k) => {
