@@ -33,7 +33,7 @@ function newToken() {
 }
 
 function blank(): State {
-  const o: State = { step: 1, course: "tama", term: null, subsidy: false, agree: false, agree2: false, photo: "", license: [], errText: "", sending: false, token: newToken() };
+  const o: State = { step: 1, course: "tama", term: null, subsidy: false, agree: false, agree2: false, photo: "", license: [], errText: "", sending: false, token: newToken(), startedAt: Date.now(), website: "" };
   KEYS.forEach((k) => {
     o[k] = "";
   });
@@ -76,6 +76,8 @@ export function useYoyaku({ start = 1, schedule, live = false, mailReady = false
     mailReady: live ? mailReady : true,
     sending: s.sending,
     licCount: s.license.length,
+    website: s.website,
+    setWebsite: (e: Ev) => set({ website: e.target.value }),
     mitei,
     ari: !mitei,
     is1: s.step === 1,
@@ -111,7 +113,7 @@ export function useYoyaku({ start = 1, schedule, live = false, mailReady = false
         fg: (STATUS_COLOR[t.status] ?? STATUS_COLOR["満員"])[1],
         open,
         full: !open,
-        pick: () => set({ step: 2, term: t, errText: "" }),
+        pick: () => set({ step: 2, term: t, errText: "", startedAt: Date.now() }),
       };
     }),
     steps: ["1 日程を選ぶ", "2 内容を入力", "3 受付"].map((label, i) => ({ label, bar: i < s.step ? "#DDAE35" : "#C9D1DC" })),
@@ -145,7 +147,7 @@ export function useYoyaku({ start = 1, schedule, live = false, mailReady = false
       set({ sending: true, errText: "" });
       const fields: Record<string, string> = {};
       KEYS.forEach((k) => { fields[k] = q[k]; });
-      submitYoyaku({ token: q.token, course: q.course, term: q.term.key, subsidy: q.subsidy, agree: q.agree, agree2: q.agree2, fields, photo: q.photo, license: c16 ? q.license : [] })
+      submitYoyaku({ token: q.token, course: q.course, term: q.term.key, subsidy: q.subsidy, agree: q.agree, agree2: q.agree2, fields, photo: q.photo, license: c16 ? q.license : [], website: q.website, elapsed: Date.now() - q.startedAt })
         .then((r) => set(r.ok ? { step: 3, sending: false, errText: "" } : { sending: false, errText: r.msg }))
         .catch(() => set({ sending: false, errText: "送信できませんでした。通信の状態を確かめて、もう一度「この内容で申し込む」を押してください。" }));
     },
