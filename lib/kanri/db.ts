@@ -15,7 +15,7 @@ export function db() {
   if (!url) throw new Error("DATABASE_URL が設定されていません");
   if (!pool) {
     const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url) || url.includes("host=/");
-    pool = new Pool({ connectionString: url, max: 3, ssl: local ? undefined : { rejectUnauthorized: true } });
+    pool = new Pool({ connectionString: url, max: 3, connectionTimeoutMillis: 5000, ssl: local ? undefined : { rejectUnauthorized: true } });
   }
   return pool;
 }
