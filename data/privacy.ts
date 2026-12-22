@@ -7,7 +7,7 @@
  *   - お問い合わせフォームの同意欄を「個人情報保護方針に同意します。」にして、ページへリンクする
  * Web申し込みを本当に受け付ける（data/yoyaku.ts の ACCEPT_WEB）のは、これが true のときだけです。
  */
-export const PRIVACY_READY = true;
+export const PRIVACY_READY = false;
 
 /** true にすると、全ページのいちばん下（フッター）にも「個人情報保護方針」のリンクを出す（PRIVACY_READY も true のときだけ） */
 export const PRIVACY_FOOTER = false;
