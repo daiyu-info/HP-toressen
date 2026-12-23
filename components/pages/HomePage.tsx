@@ -5,6 +5,7 @@ import NewsCard from "@/components/NewsCard";
 import { getNews } from "@/lib/news";
 import { useHome } from "@/lib/home";
 import SiteFooter from "@/components/SiteFooter";
+import InstagramMenuLink, { INSTAGRAM_URL, InstagramIcon } from "@/components/InstagramLink";
 
 export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boolean } }) {
   const v = useHome(mitei);
@@ -35,6 +36,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
             <Link href="/teacher" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>講師紹介</Link>
             <a href="#news" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>ブログ</a>
             <a href="#access" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>アクセス</a>
+            <InstagramMenuLink />
           </nav>
         </details>
         <nav className="pc" aria-label="メインメニュー" style={{ borderTop: "1px solid #5A7BAA" }}>
@@ -48,6 +50,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
             <Link href="/teacher" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>講師紹介</Link>
             <a href="#news" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>ブログ</a>
             <a href="#access" style={{ color: "#FFFFFF", textDecoration: "none", fontSize: "15px", fontWeight: "700", minHeight: "48px", padding: "0 14px", display: "inline-flex", alignItems: "center", whiteSpace: "nowrap" }}>アクセス</a>
+            <InstagramMenuLink pc />
           </div>
         </nav>
       </header>
@@ -522,6 +525,18 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
               {getNews().slice(0, 6).map((p) => (
                 <NewsCard key={p.slug} post={p} />
               ))}
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 24px", alignItems: "center", justifyContent: "space-between", background: "#EEF2F7", borderRadius: "8px", padding: "18px 22px" }}>
+              <div style={{ display: "flex", gap: "14px", alignItems: "center", minWidth: 0 }}>
+                <span style={{ flex: "0 0 auto", width: "52px", height: "52px", borderRadius: "14px", background: "#14407C", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <InstagramIcon size={30} />
+                </span>
+                <div>
+                  <p style={{ margin: 0, fontSize: "18px", fontWeight: 900, color: "#14407C" }}>Instagram でも講習のようすを発信しています</p>
+                  <p style={{ margin: "2px 0 0", fontSize: "15px", color: "#4A5463" }}>講習の風景や、次回の日程のお知らせを写真でお届けします。（@sakai_training_center）</p>
+                </div>
+              </div>
+              <a href={INSTAGRAM_URL} target="_blank" rel="noopener" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "48px", padding: "0 22px", borderRadius: "6px", background: "#DDAE35", color: "#14407C", fontSize: "16px", fontWeight: 700, textDecoration: "none" }}>フォローする</a>
             </div>
           </div>
         </section>
