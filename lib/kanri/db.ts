@@ -56,6 +56,8 @@ export function ensureSchema() {
         create unique index if not exists bookings_seat on bookings (course, start, seat) where cancelled_at is null;
         -- 事務所の方がまだ見ていない Web 申し込み（台帳のいちばん上にお知らせを出す）。前からある方は見たことにする
         alter table bookings add column if not exists seen boolean not null default true;
+        -- 小型移動式クレーンのコース（c16＝16時間／c20＝20時間）。同じ日に2つのコースを一緒に行い、席10個を分け合う
+        alter table bookings add column if not exists kind text;
         create table if not exists applications (
           booking_id bigint primary key references bookings (id),
           token text unique,

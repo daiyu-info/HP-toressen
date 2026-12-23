@@ -29,15 +29,17 @@ async function guard() {
 }
 
 const clip = (s: unknown, n: number) => String(s ?? "").trim().slice(0, n);
+const kindOf = (k: unknown) => (k === "c16" || k === "c20" ? k : null);
 
 /** 電話の問い合わせで席を押さえる */
-export async function hold(key: string, name: string, tel: string): Promise<Result> {
+export async function hold(key: string, name: string, tel: string, kind?: string): Promise<Result> {
   await guard();
   const [course, start] = String(key).split("|");
-  const nm = clip(name, 60), tl = clip(tel, 30);
+  const nm = clip(name, 60), tl = clip(tel, 30), k = kindOf(kind);
   if (!nm || !tl) return { ok: false, msg: "お名前と電話番号を入れてください。" };
+  if (course === "crane" && !k) return { ok: false, msg: "16時間か20時間か、コースを選んでください。" };
   if (!isTerm(course, start)) return { ok: false, msg: "日程が見つかりません。画面を読み込み直してください。" };
-  const id = await addBooking(course, start, nm, tl);
+  const id = await addBooking(course, start, nm, tl, "phone", course === "crane" ? k : null);
   revalidatePath("/kanri");
   if (!id) return { ok: false, msg: "満員のため押さえられません。" };
   return { ok: true, msg: `${nm} 様の席を押さえました（申込書待ち）。` };
@@ -58,11 +60,11 @@ export async function seen(ids: number[]) {
 }
 
 /** お名前・電話番号を直す */
-export async function saveContact(id: number, name: string, tel: string): Promise<Result> {
+export async function saveContact(id: number, name: string, tel: string, kind?: string): Promise<Result> {
   await guard();
   const nm = clip(name, 60), tl = clip(tel, 30);
   if (!nm || !tl) return { ok: false, msg: "お名前と電話番号を入れてください。" };
-  await setContact(Number(id), nm, tl);
+  await setContact(Number(id), nm, tl, kindOf(kind));
   revalidatePath("/kanri");
   return { ok: true, msg: "直しました。" };
 }
