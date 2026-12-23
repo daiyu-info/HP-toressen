@@ -526,17 +526,17 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
                 <NewsCard key={p.slug} post={p} />
               ))}
             </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 24px", alignItems: "center", justifyContent: "space-between", background: "#EEF2F7", borderRadius: "8px", padding: "18px 22px" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "14px 24px", alignItems: "center", background: "#EEF2F7", borderRadius: "8px", padding: "18px 22px" }}>
               <div style={{ display: "flex", gap: "14px", alignItems: "center", minWidth: 0 }}>
-                <span style={{ flex: "0 0 auto", width: "52px", height: "52px", borderRadius: "14px", background: "#14407C", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <InstagramIcon size={30} />
-                </span>
+                <a href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label="Instagram（@sakai_training_center）を開く" title="Instagram を開く"
+                  style={{ flex: "0 0 auto", width: "56px", height: "56px", borderRadius: "14px", background: "#14407C", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <InstagramIcon size={32} />
+                </a>
                 <div>
                   <p style={{ margin: 0, fontSize: "18px", fontWeight: 900, color: "#14407C" }}>Instagram でも講習のようすを発信しています</p>
                   <p style={{ margin: "2px 0 0", fontSize: "15px", color: "#4A5463" }}>講習の風景や、次回の日程のお知らせを写真でお届けします。（@sakai_training_center）</p>
                 </div>
               </div>
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "48px", padding: "0 22px", borderRadius: "6px", background: "#DDAE35", color: "#14407C", fontSize: "16px", fontWeight: 700, textDecoration: "none" }}>フォローする</a>
             </div>
           </div>
         </section>
