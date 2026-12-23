@@ -36,6 +36,6 @@ export const SCHEDULE: ScheduleEntry[] = [
   { course: "tama", start: "2027-01-19", end: "2027-01-21", status: "空きあり" },
   { course: "tama", start: "2027-02-16", end: "2027-02-18", status: "空きあり" },
   { course: "tama", start: "2027-03-16", end: "2027-03-18", status: "空きあり" },
-  { course: "crane", start: "2027-04-20", end: "2027-04-22", status: "空きあり" },
-  { course: "crane", start: "2027-05-18", end: "2027-05-20", status: "空きあり" },
+  { course: "crane", start: "2027-01-26", end: "2027-01-28", status: "空きあり" },
+  { course: "crane", start: "2027-02-23", end: "2027-02-25", status: "空きあり" },
 ];
