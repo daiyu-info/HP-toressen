@@ -18,6 +18,8 @@ function judge(p: Person, past: boolean): { st: string; k: K; order: number; rea
 
 const seat = (n: number) => (n >= CAP ? ["満員", "#E3E8EF", "#4A5463"] : CAP - n <= 3 ? ["残りわずか", "#FDE9C4", "#7A3E00"] : ["空きあり", "#DDF0E3", "#14532D"]);
 const COURSE_LABEL: Record<string, string> = { tama: "玉掛け（19時間）", c20: "小型移動式クレーン（20時間）", c16: "小型移動式クレーン（16時間）" };
+const KIND = { c20: "20時間", c16: "16時間" } as const;
+const isCrane = (key: string) => key.startsWith("crane|");
 const via = (p: Person) => (p.via === "web" ? "Webで申し込み" : "電話で仮押さえ → 郵送");
 
 const box = { background: "#FFFFFF", borderRadius: "8px", padding: "22px 24px", display: "flex", flexDirection: "column", gap: "14px" } as const;
@@ -35,6 +37,7 @@ export default function Board({ terms }: { terms: TermView[] }) {
   });
   const [name, setName] = useState("");
   const [tel, setTel] = useState("");
+  const [kind, setKind] = useState("");
   const [msg, setMsg] = useState<(Result & { at: "hold" | "list" }) | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
@@ -150,6 +153,13 @@ export default function Board({ terms }: { terms: TermView[] }) {
             <div style={{ minWidth: 0 }}>
               <p style={{ margin: 0, fontSize: "15px", fontWeight: 700 }}>{t.course}</p>
               <h1 style={{ margin: "4px 0 0", fontSize: "24px", lineHeight: 1.4, fontWeight: 900, color: "#14407C" }}>{t.date}</h1>
+              {isCrane(t.key) && n > 0 && (
+                <p style={{ margin: "4px 0 0", fontSize: "15px", fontWeight: 700 }}>
+                  内訳：20時間 {t.people.filter((p) => p.kind === "c20").length}人・16時間 {t.people.filter((p) => p.kind === "c16").length}人
+                  {t.people.some((p) => !p.kind) && <span style={{ color: "#A3281E" }}>・コース未選択 {t.people.filter((p) => !p.kind).length}人</span>}
+                  <span style={{ fontWeight: 500, color: "#4A5463" }}>（2つのコースの合計で{CAP}人まで）</span>
+                </p>
+              )}
               <p style={{ margin: "4px 0 0", fontSize: "15px" }}>
                 申込書・入金の締切：<strong style={{ color: t.past ? "#A3281E" : "#14407C" }}>{t.due}</strong>{t.past ? "（締切を過ぎています）" : ""}
               </p>
@@ -192,13 +202,18 @@ export default function Board({ terms }: { terms: TermView[] }) {
               onSubmit={(e) => {
                 e.preventDefault();
                 run(async () => {
-                  const r = await hold(t.key, name, tel);
-                  if (r.ok) { setName(""); setTel(""); }
+                  const r = await hold(t.key, name, tel, kind);
+                  if (r.ok) { setName(""); setTel(""); setKind(""); }
                   return r;
                 }, "hold");
               }}
               style={{ display: "flex", flexWrap: "wrap", gap: "12px 16px", alignItems: "flex-end" }}
             >
+              {isCrane(t.key) && (
+                <div style={{ flex: "1 1 100%" }}>
+                  <KindPick id="f_kind" value={kind} onChange={setKind} />
+                </div>
+              )}
               <div style={{ flex: "1 1 200px", display: "flex", flexDirection: "column", gap: "6px" }}>
                 <label htmlFor="f_name" style={{ fontSize: "15px", fontWeight: 700 }}>お名前</label>
                 <input id="f_name" type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="例：堺 太郎" style={input} />
@@ -256,6 +271,9 @@ export default function Board({ terms }: { terms: TermView[] }) {
                             style={{ font: "inherit", cursor: "pointer", background: "none", border: "none", padding: "4px 0", minHeight: "44px", textAlign: "left", color: "#14407C", fontSize: "16px", fontWeight: 700, textDecoration: "underline" }}>
                             {p.name}
                           </button>
+                          {isCrane(t.key) && (
+                            <span style={{ ...chip(p.kind ? "#E8EEF7" : "#FBEAE8", p.kind ? "#14407C" : "#A3281E"), marginLeft: "8px", fontSize: "13px" }}>{p.kind ? KIND[p.kind] : "コース未選択"}</span>
+                          )}
                           <div style={{ fontSize: "13px", fontWeight: 500, color: "#4A5463" }}>{p.tel}　{via(p)}</div>
                           {p.memo && (
                             <div style={{ marginTop: "4px", fontSize: "13px", fontWeight: 500, color: "#1B2430", background: "#FFF3CF", borderRadius: "4px", padding: "2px 8px", maxWidth: "200px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
@@ -302,7 +320,7 @@ export default function Board({ terms }: { terms: TermView[] }) {
                         <tr>
                           <td colSpan={5} style={{ padding: "4px 0 14px", borderBottom: i === rows.length - 1 ? "none" : "1px solid #C9D1DC" }}>
                             <div style={{ position: "sticky", left: 0, maxWidth: "calc(100vw - 88px)" }}>
-                              <Detail p={p} st={j.st} onClose={() => setOpenId(null)} />
+                              <Detail p={p} st={j.st} crane={isCrane(t.key)} onClose={() => setOpenId(null)} />
                             </div>
                           </td>
                         </tr>
@@ -340,12 +358,28 @@ export default function Board({ terms }: { terms: TermView[] }) {
   );
 }
 
+function KindPick({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) {
+  return (
+    <fieldset style={{ border: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: "6px" }}>
+      <legend style={{ fontSize: "15px", fontWeight: 700, padding: 0, marginBottom: "6px" }}>コース</legend>
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        {(["c20", "c16"] as const).map((k) => (
+          <label key={k} htmlFor={`${id}_${k}`} style={{ display: "inline-flex", alignItems: "center", gap: "6px", minHeight: "48px", padding: "0 14px", borderRadius: "4px", cursor: "pointer", fontSize: "16px", fontWeight: 700, border: `2px solid ${value === k ? "#14407C" : "#7C8AA0"}`, background: value === k ? "#E8EEF7" : "#FFFFFF", color: "#14407C" }}>
+            <input id={`${id}_${k}`} type="radio" name={id} value={k} checked={value === k} onChange={() => onChange(k)} />
+            {KIND[k]}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
 function Msg({ r }: { r: Result }) {
   return <p role="status" style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: r.ok ? "#14532D" : "#A3281E" }}>{r.msg}</p>;
 }
 
 /** 名前を押したときの詳細とメモ。メモは打つのをやめて少したつと自動で残る */
-function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void }) {
+function Detail({ p, st, crane, onClose }: { p: Person; st: string; crane: boolean; onClose: () => void }) {
   const [memo, setMemoText] = useState(p.memo);
   const [state, setState] = useState<"" | "saving" | "saved" | "error">("");
   const saved = useRef(p.memo);
@@ -369,13 +403,15 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
   const [editing, setEditing] = useState(false);
   const [eName, setEName] = useState(p.name);
   const [eTel, setETel] = useState(p.tel);
+  const [eKind, setEKind] = useState<string>(p.kind ?? "");
   const [eMsg, setEMsg] = useState<Result | null>(null);
   const [eBusy, setEBusy] = useState(false);
-  const startEdit = () => { setEName(p.name); setETel(p.tel); setEMsg(null); setEditing(true); };
+  const startEdit = () => { setEName(p.name); setETel(p.tel); setEKind(p.kind ?? ""); setEMsg(null); setEditing(true); };
   const submitEdit = async () => {
     setEBusy(true);
     try {
-      const r = await saveContact(p.id, eName, eTel);
+      if (crane && !eKind) { setEMsg({ ok: false, msg: "16時間か20時間か、コースを選んでください。" }); setEBusy(false); return; }
+      const r = await saveContact(p.id, eName, eTel, crane ? eKind : undefined);
       setEMsg(r);
       if (r.ok) setEditing(false);
     } catch {
@@ -394,7 +430,7 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
       <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 16px", alignItems: "center", justifyContent: "space-between" }}>
         <h3 style={{ margin: 0, fontSize: "20px", fontWeight: 900, color: "#14407C" }}>{p.name} 様</h3>
         <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
-          {!editing && <button type="button" onClick={startEdit} style={btn("#14407C", "#FFFFFF", "#14407C")}>お名前・電話番号を直す</button>}
+          {!editing && <button type="button" onClick={startEdit} style={btn("#14407C", "#FFFFFF", "#14407C")}>{crane ? "お名前・電話番号・コースを直す" : "お名前・電話番号を直す"}</button>}
           <button type="button" onClick={() => { save(memo); onClose(); }} style={btn("#14407C", "#FFFFFF", "#14407C")}>閉じる</button>
         </div>
       </div>
@@ -403,6 +439,11 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
           onSubmit={(e) => { e.preventDefault(); submitEdit(); }}
           style={{ display: "flex", flexWrap: "wrap", gap: "10px 14px", alignItems: "flex-end", background: "#FFFFFF", border: "1px solid #C9D1DC", borderRadius: "6px", padding: "12px 14px" }}
         >
+          {crane && (
+            <div style={{ flex: "1 1 100%" }}>
+              <KindPick id={`e_kind_${p.id}`} value={eKind} onChange={(v) => { setEKind(v); setEMsg(null); }} />
+            </div>
+          )}
           <div style={{ flex: "1 1 180px", display: "flex", flexDirection: "column", gap: "6px" }}>
             <label htmlFor={`e_name_${p.id}`} style={{ fontSize: "15px", fontWeight: 700 }}>お名前</label>
             <input id={`e_name_${p.id}`} type="text" value={eName} onChange={(e) => { setEName(e.target.value); setEMsg(null); }} style={{ ...input, width: "100%" }} />
@@ -415,7 +456,7 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
             <button type="submit" disabled={eBusy} style={{ ...btn("#DDAE35", "#DDAE35", "#14407C"), minHeight: "48px" }}>{eBusy ? "保存しています…" : "保存"}</button>
             <button type="button" onClick={() => { setEditing(false); setEMsg(null); }} style={{ ...btn("#7C8AA0", "#FFFFFF", "#1B2430"), minHeight: "48px" }}>やめる</button>
           </div>
-          {p.app && <p style={{ margin: 0, flex: "1 1 100%", fontSize: "13px", color: "#4A5463" }}>※ 申込書の PDF は、申し込んだときの内容のまま作られます（ここで直しても PDF の名前は変わりません）。</p>}
+          {p.app && <p style={{ margin: 0, flex: "1 1 100%", fontSize: "13px", color: "#4A5463" }}>※ 申込書の PDF は、申し込んだときの内容のまま作られます（ここで直しても PDF の名前やコースは変わりません）。</p>}
         </form>
       )}
       {eMsg && <p role="status" style={{ margin: 0, fontSize: "15px", fontWeight: 700, color: eMsg.ok ? "#14532D" : "#A3281E" }}>{eMsg.msg}</p>}
@@ -424,7 +465,11 @@ function Detail({ p, st, onClose }: { p: Person; st: string; onClose: () => void
         <div><dt style={dt}>受付</dt><dd style={dd}>{via(p)}</dd></div>
         <div><dt style={dt}>状況</dt><dd style={dd}>{st}</dd></div>
         <div><dt style={dt}>申込書・写真</dt><dd style={dd}>{files}</dd></div>
-        {p.app && <div><dt style={dt}>コース</dt><dd style={dd}>{COURSE_LABEL[p.app.course] ?? p.app.course}</dd></div>}
+        {crane ? (
+          <div><dt style={dt}>コース</dt><dd style={{ ...dd, color: p.kind ? undefined : "#A3281E", fontWeight: p.kind ? undefined : 700 }}>{p.kind ? COURSE_LABEL[p.kind] : "まだ選んでいません（「直す」から選べます）"}</dd></div>
+        ) : (
+          p.app && <div><dt style={dt}>コース</dt><dd style={dd}>{COURSE_LABEL[p.app.course] ?? p.app.course}</dd></div>
+        )}
         {p.app?.mail && <div><dt style={dt}>メール</dt><dd style={{ ...dd, overflowWrap: "anywhere" }}>{p.app.mail}</dd></div>}
       </dl>
       {p.app && (

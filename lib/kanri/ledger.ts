@@ -15,6 +15,7 @@ export type AppInfo = { course: string; mail: string; photo: number; license: nu
 
 export type Person = {
   id: number; name: string; tel: string; via: "phone" | "web"; form: boolean; paid: boolean; memo: string; app: AppInfo | null;
+  kind: "c16" | "c20" | null; // 小型移動式クレーンのコース（16時間／20時間）。玉掛けと、まだ選んでいない方は null
   isNew: boolean; // Web で申し込みがあり、事務所の方がまだ見ていない
   received: string; // 受け付けた日時（例：12月22日 10:15）
 };
@@ -47,6 +48,7 @@ export function isTerm(course: string, start: string) {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const person = (r: any): Person => ({
   id: Number(r.id), name: r.name, tel: r.tel, via: r.via, form: r.form, paid: r.paid, memo: r.memo, isNew: !r.seen, received: r.received,
+  kind: r.course !== "crane" ? null : r.kind === "c16" || r.kind === "c20" ? r.kind : r.app_course === "c16" || r.app_course === "c20" ? r.app_course : null,
   app: r.app_course
     ? {
         course: r.app_course,
@@ -61,7 +63,7 @@ export async function getBoard(today: Date): Promise<TermView[]> {
   await ensureSchema();
   const list = terms(today);
   const { rows } = await db().query(
-    `select b.id, b.course, to_char(b.start, 'YYYY-MM-DD') as start, b.name, b.tel, b.via, b.form, b.paid, b.memo, b.seen,
+    `select b.id, b.course, to_char(b.start, 'YYYY-MM-DD') as start, b.name, b.tel, b.via, b.form, b.paid, b.memo, b.seen, b.kind,
             to_char(b.created_at at time zone 'Asia/Tokyo', 'FMMM"月"FMDD"日" HH24:MI') as received,
             to_char(b.cancelled_at at time zone 'Asia/Tokyo', 'FMMM"月"FMDD"日" HH24:MI') as at,
             a.course as app_course, a.data->>'mail' as app_mail,
@@ -84,19 +86,23 @@ export async function getBoard(today: Date): Promise<TermView[]> {
   });
 }
 
-/** 席を1つ押さえる。満員なら null */
-export async function addBooking(course: string, start: string, name: string, tel: string, via: "phone" | "web" = "phone") {
+/**
+ * 席を1つ押さえる。満員なら null。
+ * 小型移動式クレーンは 16時間（c16）と 20時間（c20）を同じ日に行うので、どちらも course は "crane" で同じ席10個を分け合い、
+ * どちらのコースかは kind に入れる（2つのコースの合計で10人まで）
+ */
+export async function addBooking(course: string, start: string, name: string, tel: string, via: "phone" | "web" = "phone", kind: string | null = null) {
   await ensureSchema();
   for (let i = 0; i < 5; i++) {
     const { rows } = await db().query(
-      `insert into bookings (course, start, seat, name, tel, via, form, seen)
-       select $1, $2::date, s, $3, $4, $5, $5 = 'web', $5 <> 'web'
+      `insert into bookings (course, start, seat, name, tel, via, form, seen, kind)
+       select $1, $2::date, s, $3, $4, $5, $5 = 'web', $5 <> 'web', $6
          from generate_series(1, ${CAPACITY}) as s
         where s not in (select seat from bookings where course = $1 and start = $2::date and cancelled_at is null)
         order by s limit 1
        on conflict (course, start, seat) where cancelled_at is null do nothing
        returning id`,
-      [course, start, name, tel, via],
+      [course, start, name, tel, via, kind],
     );
     if (rows.length) return Number(rows[0].id);
     const { rows: c } = await db().query(`select count(*)::int as n from bookings where course = $1 and start = $2::date and cancelled_at is null`, [course, start]);
@@ -118,9 +124,9 @@ export async function markSeen(ids: number[]) {
 }
 
 /** お名前・電話番号を直す（電話で聞き間違えたときなど）。状況・メモ・席はそのまま */
-export async function setContact(id: number, name: string, tel: string) {
+export async function setContact(id: number, name: string, tel: string, kind: string | null = null) {
   await ensureSchema();
-  await db().query(`update bookings set name = $2, tel = $3 where id = $1`, [id, name, tel]);
+  await db().query(`update bookings set name = $2, tel = $3, kind = case when course = 'crane' and $4::text is not null then $4::text else kind end where id = $1`, [id, name, tel, kind]);
 }
 
 export async function setMemo(id: number, memo: string) {
@@ -177,7 +183,7 @@ export async function addApplication(a: { token: string; course: string; termCou
   await ensureSchema();
   const { rows: dup } = await db().query(`select booking_id from applications where token = $1`, [a.token]);
   if (dup.length) return { ok: true as const, id: Number(dup[0].booking_id) };
-  const id = await addBooking(a.termCourse, a.start, a.data.name, a.data.tel, "web");
+  const id = await addBooking(a.termCourse, a.start, a.data.name, a.data.tel, "web", a.termCourse === "crane" ? a.course : null);
   if (!id) return { ok: false as const, reason: "full" as const };
   const c = await db().connect();
   try {
