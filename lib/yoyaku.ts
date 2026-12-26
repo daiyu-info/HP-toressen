@@ -47,10 +47,10 @@ function blank(): State {
  * start=2〜4 は確認用に途中の画面から始める（4 は小型移動式クレーン16Hの受付画面）。見本の日程を使う。
  * live のときは本当に受け付ける（サーバーに送って予約台帳に入れる）。live でないときは見本で、どこにも送らない。
  */
-export function useYoyaku({ start = 1, schedule, live = false, mailReady = false }: { start?: number; schedule: Schedule; live?: boolean; mailReady?: boolean }) {
+export function useYoyaku({ start = 1, course: first = "tama", schedule, live = false, mailReady = false }: { start?: number; course?: string; schedule: Schedule; live?: boolean; mailReady?: boolean }) {
   const [s, setState] = useState<State>(() => {
     const st = Number(start) || 1;
-    const course = st === 4 ? "c16" : "tama";
+    const course = st === 4 ? "c16" : st > 1 ? "tama" : first;
     const t: Term = sampleTerm(st === 4 ? "crane" : "tama");
     return { ...blank(), step: Math.min(st, 3), course, term: st > 1 ? t : null, ...(st > 2 ? SAMPLE : {}) };
   });

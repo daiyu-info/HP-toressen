@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useYoyaku } from "@/lib/yoyaku";
 import type { Schedule } from "@/lib/schedule";
 
-export default function YoyakuPage({ start = 1, schedule, live = false, mailReady = false }: { start?: number; schedule: Schedule; live?: boolean; mailReady?: boolean }) {
-  const v = useYoyaku({ start, schedule, live, mailReady });
+export default function YoyakuPage({ start = 1, course = "tama", schedule, live = false, mailReady = false }: { start?: number; course?: string; schedule: Schedule; live?: boolean; mailReady?: boolean }) {
+  const v = useYoyaku({ start, course, schedule, live, mailReady });
   return (
     <>
     <div style={{ background: "#FFFFFF", color: "#1B2430", fontFamily: "'Zen Kaku Gothic New', 'Hiragino Sans', 'Yu Gothic', sans-serif", minHeight: "100%", overflowWrap: "anywhere" }}>

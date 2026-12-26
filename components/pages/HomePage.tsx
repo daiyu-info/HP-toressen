@@ -345,7 +345,7 @@ export default function HomePage({ mitei }: { mitei: { tama: boolean; crane: boo
                           </>
                         )}
                         {v.crane.open && (
-                          <Link href="/yoyaku" style={{ background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>日程を見て申し込む</Link>
+                          <Link href="/yoyaku?course=crane" style={{ background: "#DDAE35", color: "#14407C", border: "2px solid #DDAE35", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "52px", padding: "0 24px", boxSizing: "border-box", borderRadius: "4px", fontSize: "17px", fontWeight: "700", textDecoration: "none" }}>日程を見て申し込む</Link>
                         )}
                       </div>
                     </div>
