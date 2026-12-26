@@ -31,11 +31,8 @@ export type ScheduleEntry = {
   status: "空きあり" | "残りわずか" | "満員";
 };
 
-// ※ いまは仮の日程です。本当の日程が決まったら書き換えてください。
 export const SCHEDULE: ScheduleEntry[] = [
-  { course: "tama", start: "2027-01-19", end: "2027-01-21", status: "空きあり" },
-  { course: "tama", start: "2027-02-16", end: "2027-02-18", status: "空きあり" },
-  { course: "tama", start: "2027-03-16", end: "2027-03-18", status: "空きあり" },
-  { course: "crane", start: "2027-01-26", end: "2027-01-28", status: "空きあり" },
-  { course: "crane", start: "2027-02-23", end: "2027-02-25", status: "空きあり" },
+  { course: "crane", start: "2027-02-24", end: "2027-02-26", status: "空きあり" },
+  { course: "tama", start: "2027-03-02", end: "2027-03-04", status: "空きあり" },
+  { course: "crane", start: "2027-03-18", end: "2027-03-20", status: "空きあり" },
 ];
